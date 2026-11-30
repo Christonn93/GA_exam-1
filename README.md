@@ -31,7 +31,7 @@ Implemented so far:
 - **Domain**: entities, DTOs, services and exceptions aligned with the assignment ER diagram; auth (BCrypt hashing, JWT), course and registration business logic.
 - **Data**: EF Core + SQLite, code-first, migration applied.
 
-Still pending: automated tests, demo data seeding, final documentation, video, submission packaging.
+Still pending: demo data seeding, final documentation prose, video, submission packaging.
 
 ## Technology stack
 

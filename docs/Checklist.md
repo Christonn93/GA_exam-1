@@ -239,12 +239,12 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ### Obligatoriske tester
 
-- [ ] Skriv minst to relevante enhetstester med xUnit for forretningslogikk eller validering.
-- [ ] Bruk mocking eller stubbing der det er relevant.
-- [ ] Skriv minst én integrasjonstest av API-et.
-- [ ] Sørg for at integrasjonstesten dekker API-grensen.
-- [ ] Sørg for at integrasjonstesten ikke bruker produksjonsdatabase.
-- [ ] Kjør alle tester og kontroller at de består.
+- [x] Skriv minst to relevante enhetstester med xUnit for forretningslogikk eller validering.
+- [x] Bruk mocking eller stubbing der det er relevant.
+- [x] Skriv minst én integrasjonstest av API-et.
+- [x] Sørg for at integrasjonstesten dekker API-grensen.
+- [x] Sørg for at integrasjonstesten ikke bruker produksjonsdatabase.
+- [x] Kjør alle tester og kontroller at de består.
 
 ### Forslag til ekstra testdekning
 
@@ -258,14 +258,14 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ## 12. Fullfør API-dokumentasjon og eksempelkall
 
-- [ ] Dokumenter API-et med Swagger/OpenAPI eller tilsvarende.
-- [ ] Kontroller at alle obligatoriske endepunkter er dokumentert.
-- [ ] Kontroller at request- og response-kontrakter stemmer med implementasjonen.
-- [ ] Legg ved eksempelkall i `.http`-fil, Postman, curl eller tilsvarende for:
-    - [ ] Registrering.
-    - [ ] Innlogging.
-    - [ ] Kursflyt.
-    - [ ] Påmelding.
+- [x] Dokumenter API-et med Swagger/OpenAPI eller tilsvarende.
+- [x] Kontroller at alle obligatoriske endepunkter er dokumentert.
+- [x] Kontroller at request- og response-kontrakter stemmer med implementasjonen.
+- [x] Legg ved eksempelkall i `.http`-fil, Postman, curl eller tilsvarende for:
+    - [x] Registrering.
+    - [x] Innlogging.
+    - [x] Kursflyt.
+    - [x] Påmelding.
     - [ ] En autorisasjonsfeil.
     - [ ] En valideringsfeil.
 - [ ] Kjør eksempelkallene og kontroller at de fungerer.

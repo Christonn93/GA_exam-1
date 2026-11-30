@@ -1,6 +1,149 @@
-# Replace the address with the URL printed by dotnet run.
-@baseUrl = http://localhost:5000
+# Kursplassen API — example requests
+# Base URL: the address printed by `dotnet run --project src/Kursplassen.Api` (currently http://localhost:5029)
 
-### Course catalogue — implement this endpoint first
+@baseUrl = http://localhost:5029
+
+# ---------------------------------------------------------------
+# Auth — public
+# ---------------------------------------------------------------
+
+### Register a participant account
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "participant@example.com",
+  "password": "Password1!",
+  "displayName": "Participant User"
+}
+
+### Login — returns access + refresh token
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "participant@example.com",
+  "password": "Password1!"
+}
+
+### Re-issue tokens from a refresh token
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{
+  "refreshToken": "<refreshToken-from-login>"
+}
+
+### Exchange a refresh token for a new access token
+POST {{baseUrl}}/api/auth/token/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "<refreshToken-from-login>"
+}
+
+# ---------------------------------------------------------------
+# Courses — public read / instructor write / participant register
+# ---------------------------------------------------------------
+
+### List published, future courses
 GET {{baseUrl}}/api/courses
 Accept: application/json
+
+### Get course details (capacity, active registrations, available spots)
+GET {{baseUrl}}/api/courses/{courseId}
+Accept: application/json
+
+### Create course — Instructor only (JWT bearer required)
+POST {{baseUrl}}/api/courses
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "title": "Grunnleggende Python",
+  "description": "Introduksjon til Python for kursplassen.",
+  "startsAtUtc": "2026-12-15T09:00:00Z",
+  "endsAtUtc": "2026-12-15T14:00:00Z",
+  "location": "Sandefjord, rom A",
+  "capacity": 12
+}
+
+### Update course — CourseOwner only (JWT bearer required)
+PUT {{baseUrl}}/api/courses/{courseId}
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "title": "Grunnleggende Python (oppdatert)",
+  "description": "Ny beskrivelse",
+  "startsAtUtc": "2026-12-15T09:00:00Z",
+  "endsAtUtc": "2026-12-15T14:00:00Z",
+  "location": "Sandefjord, rom A",
+  "capacity": 12,
+  "status": "Draft"
+}
+
+### Delete course — CourseOwner only (JWT bearer required)
+DELETE {{baseUrl}}/api/courses/{courseId}
+Authorization: Bearer <accessToken>
+
+### Register participant on course — Participant only (JWT bearer required)
+POST {{baseUrl}}/api/courses/{courseId}/registrations
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  // courseId is supplied in the route; no body required
+}
+
+# ---------------------------------------------------------------
+# Registrations — participant scoped
+# ---------------------------------------------------------------
+
+### List the authenticated participant's own registrations
+GET {{baseUrl}}/api/registrations/mine
+Authorization: Bearer <accessToken>
+
+### Cancel own registration — frees the spot
+DELETE {{baseUrl}}/api/registrations/{registrationId}
+Authorization: Bearer <accessToken>
+
+# ---------------------------------------------------------------
+# Users / audit — instructor scoped
+# ---------------------------------------------------------------
+
+### Get user by id — authenticated users only
+GET {{baseUrl}}/api/user/{userId}
+Authorization: Bearer <accessToken>
+
+### List audit log — Instructor only
+GET {{baseUrl}}/api/audit
+Authorization: Bearer <accessToken>
+
+### Get audit entry by id — Instructor only
+GET {{baseUrl}}/api/audit/{auditId}
+Authorization: Bearer <accessToken>
+
+# ---------------------------------------------------------------
+# Health
+# ---------------------------------------------------------------
+
+### Health check
+GET {{baseUrl}}/health
+
+# ---------------------------------------------------------------
+# Error examples
+# ---------------------------------------------------------------
+
+### Validation error example — register with missing display name
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "Password1!",
+  "displayName": ""
+}
+
+### Unauthorized error example — protected endpoint without token
+GET {{baseUrl}}/api/registrations/mine

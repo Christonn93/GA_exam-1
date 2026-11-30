@@ -1,6 +1,7 @@
 using Kursplassen.Api.Authentication;
 using Kursplassen.Api.Endpoints;
 using Kursplassen.Api.Middleware;
+using Kursplassen.Api.OpenApi;
 using Kursplassen.Api.Validation;
 using Kursplassen.Core.Interfaces;
 using Kursplassen.Core.Services;
@@ -56,9 +57,6 @@ public static class ServiceCollectionExtensions
         // Required by CurrentUserService to read the authenticated principal
         services.AddHttpContextAccessor();
 
-        // Register OpenAPI document generation (served in development)
-        services.AddOpenApi();
-
         // Bind JwtOptions from configuration section "JWT"
         services.Configure<JwtOptions>(configuration.GetSection("JWT"));
 
@@ -71,8 +69,13 @@ public static class ServiceCollectionExtensions
         // Enable MVC/controller-based endpoints
         services.AddControllers();
 
-        // Register OpenAPI document generation (served in development)
-        services.AddOpenApi();
+        // Register OpenAPI document generation (served in development) with the
+        // JWT bearer security scheme so Swagger UI and Scalar can authenticate.
+        services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
+        });
 
         // Register FluentValidation validators (from Core assembly)
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();

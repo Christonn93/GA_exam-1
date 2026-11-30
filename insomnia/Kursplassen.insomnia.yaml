@@ -1,0 +1,781 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Kursplassen API
+meta:
+  id: "wrk_354cca15c49a8514e131a840f1453488"
+  created: 1796000000000
+  modified: 1796000000000
+  description: "Kursplassen REST API: auth, courses, registrations, users and audit. Login scripts store the JWT automatically; a collection-level script refreshes it when needed."
+collection:
+  - name: "00 · Health"
+    meta:
+      id: "fld_b1965f14652e9b00b48fcc8d4c9483a9"
+      created: 1796000000000
+      modified: 1796000000000
+      isPrivate: false
+      description: "Public health check. Also used by 'Logout / clear session'."
+    children:
+      - name: "Health check"
+        meta:
+          id: "req_327e0eb0a2fbc6bd06b0d709850dd5d1"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Returns status, version, uptime and server timestamps."
+        method: GET
+        url: "{{ _.baseUrl }}/health"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      preRequest: ""
+      afterResponse: ""
+    authentication: {}
+    environment: {}
+  - name: "01 · Auth"
+    meta:
+      id: "fld_726f1dd3b9b8020a2788d37dbd4f930b"
+      created: 1796000000000
+      modified: 1796000000000
+      isPrivate: false
+      description: "Register and log in. Login scripts store token, refreshToken, userId, role and displayName in the environment."
+    children:
+      - name: "Register (participant)"
+        meta:
+          id: "req_b8f49ccb3c799d28b6d73b2691b2ae58"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Always creates a Participant. On 201 the script stores the new userId and logs in automatically."
+        method: POST
+        url: "{{ _.baseUrl }}/api/auth/register"
+        headers:
+          - name: "Content-Type"
+            value: "application/json"
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "email": "{{ _.email }}",
+              "password": "{{ _.password }}",
+              "displayName": "{{ _.registerDisplayName }}"
+            }
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const body = insomnia.response.json();
+            
+            if (insomnia.response.code !== 201) {
+              console.warn('[auth] Registration failed with HTTP ' + insomnia.response.code + '.');
+              return;
+            }
+            
+            insomnia.environment.set('userId', body.id);
+            insomnia.environment.set('registeredUserId', body.id);
+            console.log('[auth] Registered ' + body.displayName + ' (' + body.id + '). Logging in...');
+            
+            try {
+              const response = await new Promise((resolve, reject) => {
+                insomnia.sendRequest(
+                  {
+                    url: insomnia.environment.get('baseUrl') + '/api/auth/login',
+                    method: 'POST',
+                    header: { 'Content-Type': 'application/json' },
+                    body: {
+                      mode: 'raw',
+                      raw: JSON.stringify({
+                        email: insomnia.environment.get('email'),
+                        password: insomnia.environment.get('password'),
+                      }),
+                    },
+                  },
+                  (error, result) => (error ? reject(error) : resolve(result)),
+                );
+              });
+            
+              if (response.code === 200) {
+                const session = response.json();
+                insomnia.environment.set('token', session.token);
+                insomnia.environment.set('refreshToken', session.refreshToken);
+                insomnia.environment.set('userId', session.userId);
+                insomnia.environment.set('userRole', session.role);
+                insomnia.environment.set('sessionDisplayName', session.displayName);
+                console.log('[auth] Session ready: ' + session.displayName + ' (' + session.role + ').');
+              } else {
+                console.warn('[auth] Auto-login failed with HTTP ' + response.code + ': ' + response.text());
+              }
+            } catch (error) {
+              console.warn('[auth] Auto-login request failed: ' + error);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Login (participant)"
+        meta:
+          id: "req_06159d8dcc0d2f3fcf11c09197482f18"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Stores token, refreshToken, userId, role and displayName in the active environment."
+        method: POST
+        url: "{{ _.baseUrl }}/api/auth/login"
+        headers:
+          - name: "Content-Type"
+            value: "application/json"
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "email": "{{ _.email }}",
+              "password": "{{ _.password }}"
+            }
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const body = insomnia.response.json();
+            
+            if (insomnia.response.code === 200 && body.token) {
+              insomnia.environment.set('token', body.token);
+              insomnia.environment.set('refreshToken', body.refreshToken);
+              insomnia.environment.set('userId', body.userId);
+              insomnia.environment.set('userRole', body.role);
+              insomnia.environment.set('sessionDisplayName', body.displayName);
+              console.log('[auth] Session ready: ' + body.displayName + ' (' + body.role + '), userId=' + body.userId);
+            } else {
+              console.warn('[auth] Login failed with HTTP ' + insomnia.response.code + '. Token not stored.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Login (instructor)"
+        meta:
+          id: "req_2ac8ec53471cc464cf914264545a47b9"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Log in as an Instructor account. Replaces the current session (one active token at a time). See the README for how to promote an account."
+        method: POST
+        url: "{{ _.baseUrl }}/api/auth/login"
+        headers:
+          - name: "Content-Type"
+            value: "application/json"
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "email": "{{ _.instructorEmail }}",
+              "password": "{{ _.instructorPassword }}"
+            }
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const body = insomnia.response.json();
+            
+            if (insomnia.response.code === 200 && body.token) {
+              insomnia.environment.set('token', body.token);
+              insomnia.environment.set('refreshToken', body.refreshToken);
+              insomnia.environment.set('userId', body.userId);
+              insomnia.environment.set('userRole', body.role);
+              insomnia.environment.set('sessionDisplayName', body.displayName);
+              console.log('[auth] Session ready: ' + body.displayName + ' (' + body.role + '), userId=' + body.userId);
+            } else {
+              console.warn('[auth] Login failed with HTTP ' + insomnia.response.code + '. Token not stored.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Refresh access token"
+        meta:
+          id: "req_d1212feacefbb0717e1d2257a35fe10f"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Exchanges refreshToken for a new access + refresh token pair. The collection-level pre-request script also does this automatically."
+        method: POST
+        url: "{{ _.baseUrl }}/api/auth/token/refresh"
+        headers:
+          - name: "Content-Type"
+            value: "application/json"
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "refreshToken": "{{ _.refreshToken }}"
+            }
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const body = insomnia.response.json();
+            
+            if (insomnia.response.code === 200 && body.token) {
+              insomnia.environment.set('token', body.token);
+              insomnia.environment.set('refreshToken', body.refreshToken);
+              insomnia.environment.set('userId', body.userId);
+              insomnia.environment.set('userRole', body.role);
+              insomnia.environment.set('sessionDisplayName', body.displayName);
+              console.log('[auth] Token refreshed: ' + body.displayName + ' (' + body.role + '), userId=' + body.userId);
+            } else {
+              console.warn('[auth] Refresh failed with HTTP ' + insomnia.response.code + '. Token not stored.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Logout / clear session"
+        meta:
+          id: "req_7e88dbba7b4a138527f031a99b3e8f8d"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Clears token, refreshToken, userId, role and displayName from the environment. The query string only marks the request so the auto-refresh script skips it."
+        method: GET
+        url: "{{ _.baseUrl }}/health?logout=1"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            ['token', 'refreshToken', 'userId', 'userRole', 'sessionDisplayName'].forEach(key => {
+              insomnia.environment.set(key, '');
+            });
+            console.log('[auth] Session cleared. Log in again to continue.');
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      preRequest: ""
+      afterResponse: ""
+    authentication: {}
+    environment: {}
+  - name: "02 · Courses"
+    meta:
+      id: "fld_1af0780b8afcee31f6d1cb72b25be452"
+      created: 1796000000000
+      modified: 1796000000000
+      isPrivate: false
+      description: "Public reads; create/update/delete require an Instructor token; registration requires a Participant token."
+    children:
+      - name: "List published courses"
+        meta:
+          id: "req_5b9fad03792ef0becc01bb51adb4ef3e"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Only Published courses with StartsAtUtc in the future are returned."
+        method: GET
+        url: "{{ _.baseUrl }}/api/courses"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Get course by id"
+        meta:
+          id: "req_1aca03c8c8d891f4e95b250f669c688d"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Public. Returns capacity, registeredCount and availableSpots. Set courseId by creating or listing a course."
+        method: GET
+        url: "{{ _.baseUrl }}/api/courses/{{ _.courseId }}"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Create course (instructor)"
+        meta:
+          id: "req_4eabe3a6524a1fac0837261293acd96f"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Instructor only. New courses start as Draft. The script stores the new id in courseId."
+        method: POST
+        url: "{{ _.baseUrl }}/api/courses"
+        headers:
+          - name: "Content-Type"
+            value: "application/json"
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "title": "{{ _.courseTitle }}",
+              "description": "{{ _.courseDescription }}",
+              "startsAtUtc": "{{ _.courseStartsAtUtc }}",
+              "endsAtUtc": "{{ _.courseEndsAtUtc }}",
+              "location": "{{ _.courseLocation }}",
+              "capacity": {{ _.courseCapacity }}
+            }
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const body = insomnia.response.json();
+            
+            if (insomnia.response.code === 201 && body.id) {
+              insomnia.environment.set('courseId', body.id);
+              console.log('[course] Created "' + body.title + '" (' + body.id + '), status=' + body.status);
+              console.log('[course] New courses start as Draft. Run "Update / publish course" with courseStatus=1 to publish.');
+            } else {
+              console.warn('[course] Create failed with HTTP ' + insomnia.response.code + '.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Update / publish course (instructor)"
+        meta:
+          id: "req_db7743494f6fc56cb971ae33ceca279f"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Course owner only. status is a NUMERIC enum: 0=Draft, 1=Published, 2=Cancelled. A string such as \"Published\" returns 400. Set courseStatus=1 to publish."
+        method: PUT
+        url: "{{ _.baseUrl }}/api/courses/{{ _.courseId }}"
+        headers:
+          - name: "Content-Type"
+            value: "application/json"
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "title": "{{ _.courseTitle }}",
+              "description": "{{ _.courseDescription }}",
+              "startsAtUtc": "{{ _.courseStartsAtUtc }}",
+              "endsAtUtc": "{{ _.courseEndsAtUtc }}",
+              "location": "{{ _.courseLocation }}",
+              "capacity": {{ _.courseCapacity }},
+              "status": {{ _.courseStatus }}
+            }
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Delete course (instructor)"
+        meta:
+          id: "req_305298acc7d80e24350d5124e954c9c8"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Course owner only. Returns 409 if the course has active registrations."
+        method: DELETE
+        url: "{{ _.baseUrl }}/api/courses/{{ _.courseId }}"
+        headers:
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Register for course (participant)"
+        meta:
+          id: "req_76867c9e5863a469bbaf3c1fe3b8dfc2"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Participant only. No body. Returns 409 when the course is full or the user is already registered. The script stores the new id in registrationId."
+        method: POST
+        url: "{{ _.baseUrl }}/api/courses/{{ _.courseId }}/registrations"
+        headers:
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const body = insomnia.response.json();
+            
+            if (insomnia.response.code === 201 && body.id) {
+              insomnia.environment.set('registrationId', body.id);
+              console.log('[registration] Registered for "' + body.courseTitle + '" (' + body.id + ').');
+            } else {
+              console.warn('[registration] Registration failed with HTTP ' + insomnia.response.code + '.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      preRequest: ""
+      afterResponse: ""
+    authentication: {}
+    environment: {}
+  - name: "03 · Registrations"
+    meta:
+      id: "fld_22422e413beee83896f2b578a73e1e2d"
+      created: 1796000000000
+      modified: 1796000000000
+      isPrivate: false
+      description: "Participant-scoped. Both requests require a Participant token."
+    children:
+      - name: "List my registrations"
+        meta:
+          id: "req_c93641a8f9991e563a0403b707a98ff0"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Participant only. Returns the signed-in user's registrations with course information. The script stores the first id in registrationId."
+        method: GET
+        url: "{{ _.baseUrl }}/api/registrations/mine"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const list = insomnia.response.json();
+            
+            if (insomnia.response.code === 200 && Array.isArray(list) && list.length > 0) {
+              insomnia.environment.set('registrationId', list[0].id);
+              console.log('[registration] ' + list.length + ' registration(s). Using the first for "Cancel registration": ' + list[0].id);
+            } else if (insomnia.response.code === 200) {
+              console.log('[registration] No registrations yet.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Cancel registration"
+        meta:
+          id: "req_0e2a5d4a5fe63552b42de4f5dcb1dd37"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Registration owner only. Returns 204 and frees the spot."
+        method: DELETE
+        url: "{{ _.baseUrl }}/api/registrations/{{ _.registrationId }}"
+        headers:
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      preRequest: ""
+      afterResponse: ""
+    authentication: {}
+    environment: {}
+  - name: "04 · Users & Audit"
+    meta:
+      id: "fld_e1853b5c4469b66dc781a4004c06fae7"
+      created: 1796000000000
+      modified: 1796000000000
+      isPrivate: false
+      description: "Authenticated profile lookup and Instructor-only audit log."
+    children:
+      - name: "Get user by id"
+        meta:
+          id: "req_a2f2ab93bd8cb369d4053700924c0f13"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Any authenticated user. Returns only the public profile (displayName, role, createdAtUtc), never the email."
+        method: GET
+        url: "{{ _.baseUrl }}/api/user/{{ _.userId }}"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "List audit log (instructor)"
+        meta:
+          id: "req_dd4c9ce296036acd338b7f431f890ddf"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Instructor only. Optional ?type= filter (Information, Warning, Error, Security, RequestFailed, UnhandledException). The script stores the first id in auditId."
+        method: GET
+        url: "{{ _.baseUrl }}/api/audit"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: |-
+            const list = insomnia.response.json();
+            
+            if (insomnia.response.code === 200 && Array.isArray(list) && list.length > 0) {
+              insomnia.environment.set('auditId', list[0].id);
+              console.log('[audit] ' + list.length + ' entries. Using the first for "Get audit entry": ' + list[0].id);
+            } else if (insomnia.response.code === 200) {
+              console.log('[audit] No audit entries yet.');
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - name: "Get audit entry (instructor)"
+        meta:
+          id: "req_311c3207ad2584cc54f4d50baf1117b2"
+          created: 1796000000000
+          modified: 1796000000000
+          isPrivate: false
+          description: "Instructor only. Set auditId by listing the audit log first."
+        method: GET
+        url: "{{ _.baseUrl }}/api/audit/{{ _.auditId }}"
+        headers:
+          - name: "Accept"
+            value: "application/json"
+          - name: "Authorization"
+            value: "Bearer {{ _.token }}"
+        authentication: {}
+        scripts:
+          preRequest: ""
+          afterResponse: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      preRequest: ""
+      afterResponse: ""
+    authentication: {}
+    environment: {}
+scripts:
+  preRequest: |-
+    // Collection-level pre-request script.
+    // Refreshes the access token automatically when it is missing or expires within 2 minutes.
+    // Auth endpoints and the logout request are skipped to avoid recursion.
+    
+    const rawUrl = String(insomnia.request.url || '');
+    const skipPaths = ['/api/auth/login', '/api/auth/register', '/api/auth/token/refresh', 'logout=1'];
+    if (skipPaths.some(path => rawUrl.includes(path))) {
+      return;
+    }
+    
+    function decodeJwtPayload(token) {
+      try {
+        const part = token.split('.')[1];
+        if (!part) return null;
+        let b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+        b64 += '='.repeat((4 - (b64.length % 4)) % 4);
+        let json;
+        if (typeof atob === 'function') {
+          json = atob(b64);
+        } else if (typeof Buffer !== 'undefined') {
+          json = Buffer.from(part, 'base64url').toString('utf8');
+        } else {
+          json = require('atob')(b64);
+        }
+        return JSON.parse(json);
+      } catch (error) {
+        return null;
+      }
+    }
+    
+    const token = insomnia.environment.get('token');
+    const refreshToken = insomnia.environment.get('refreshToken');
+    const payload = token ? decodeJwtPayload(token) : null;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const expiresSoon = !payload || !payload.exp || payload.exp - nowSeconds < 120;
+    
+    if (!expiresSoon) {
+      return;
+    }
+    
+    if (!refreshToken) {
+      console.log('[auth] No token and no refresh token. Run "Login (participant)" or "Login (instructor)" first.');
+      return;
+    }
+    
+    console.log('[auth] Access token missing or expiring soon. Refreshing...');
+    
+    try {
+      const response = await new Promise((resolve, reject) => {
+        insomnia.sendRequest(
+          {
+            url: insomnia.environment.get('baseUrl') + '/api/auth/token/refresh',
+            method: 'POST',
+            header: { 'Content-Type': 'application/json' },
+            body: {
+              mode: 'raw',
+              raw: JSON.stringify({ refreshToken: refreshToken }),
+            },
+          },
+          (error, result) => (error ? reject(error) : resolve(result)),
+        );
+      });
+    
+      if (response.code >= 200 && response.code < 300) {
+        const session = response.json();
+        insomnia.environment.set('token', session.token);
+        insomnia.environment.set('refreshToken', session.refreshToken);
+        insomnia.environment.set('userId', session.userId);
+        insomnia.environment.set('userRole', session.role);
+        insomnia.environment.set('sessionDisplayName', session.displayName);
+        console.log('[auth] Token refreshed for ' + session.displayName + ' (' + session.role + ').');
+      } else {
+        insomnia.environment.set('token', '');
+        insomnia.environment.set('refreshToken', '');
+        console.warn('[auth] Refresh failed with HTTP ' + response.code + '. Log in again.');
+      }
+    } catch (error) {
+      console.warn('[auth] Refresh request failed: ' + error);
+    }
+  afterResponse: ""
+environments:
+  name: Base Environment
+  meta:
+    id: "env_101145aa3a830713dfe657852c29eb77"
+    created: 1796000000000
+    modified: 1796000000000
+    isPrivate: false
+  data:
+    baseUrl: "http://localhost:5029"
+    email: "participant@example.com"
+    password: "Password1!"
+    registerDisplayName: "Insomnia Participant"
+    instructorEmail: "instructor@example.com"
+    instructorPassword: "Password1!"
+    token: ""
+    refreshToken: ""
+    userId: ""
+    userRole: ""
+    sessionDisplayName: ""
+    registeredUserId: ""
+    courseId: ""
+    courseTitle: "Insomnia Test Course"
+    courseDescription: "Created from the Insomnia collection."
+    courseStartsAtUtc: "2027-06-15T09:00:00Z"
+    courseEndsAtUtc: "2027-06-15T14:00:00Z"
+    courseLocation: "Sandefjord, rom A"
+    courseCapacity: 12
+    courseStatus: 1
+    registrationId: ""
+    auditId: ""
+cookieJar:
+  name: Default Jar
+  meta:
+    id: "jar_4ac333d34191edae603084cc91698c77"
+    created: 1796000000000
+    modified: 1796000000000
+  cookies: []

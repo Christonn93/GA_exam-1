@@ -69,13 +69,40 @@ public class AuthService : IAuthService
             throw new UnauthorizedException("Invalid email or password.");
         }
 
-        // Credentials are valid — issue a signed JWT with the user's claims
-        var token = await _jwtTokenService.GenerateTokenAsync(user);
+        // Credentials are valid — issue signed access + refresh JWTs with the user's claims
+        var token = await _jwtTokenService.GenerateAccessTokenAsync(user);
+        var refreshToken = await _jwtTokenService.GenerateRefreshTokenAsync(user);
 
         // Shape the response the API returns to the client
         return new LoginResponse
         {
             Token = token,
+            RefreshToken = refreshToken,
+            UserId = user.Id,
+            DisplayName = user.DisplayName,
+            Role = user.Role.ToString()
+        };
+    }
+
+    public async Task<LoginResponse> RefreshAsync(string refreshToken)
+    {
+        // A refresh token must be a valid, unexpired JWT of the refresh type
+        var userId = await _jwtTokenService.ValidateRefreshTokenAsync(refreshToken);
+
+        var user = await _userRepository.GetByIdAsync(userId);
+        if (user is null)
+        {
+            throw new UnauthorizedException("Invalid refresh token.");
+        }
+
+        // Re-issue a fresh access (and refresh) pair for the same subject
+        var token = await _jwtTokenService.GenerateAccessTokenAsync(user);
+        var newRefreshToken = await _jwtTokenService.GenerateRefreshTokenAsync(user);
+
+        return new LoginResponse
+        {
+            Token = token,
+            RefreshToken = newRefreshToken,
             UserId = user.Id,
             DisplayName = user.DisplayName,
             Role = user.Role.ToString()

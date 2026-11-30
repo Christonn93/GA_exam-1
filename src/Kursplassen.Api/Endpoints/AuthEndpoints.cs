@@ -29,18 +29,11 @@ public static class AuthEndpoints
             var response = await authService.LoginAsync(request.Email, request.Password);
             return Results.Ok(response);
         });
-
-        // POST /api/auth/token - issues a JWT for the supplied credentials
-        group.MapPost("/token", async (LoginRequest request, IAuthService authService) =>
+        
+        // POST /api/auth/token/refresh - exchanges a valid refresh token for a new access token
+        group.MapPost("/token/refresh", async (RefreshTokenRequest request, IAuthService authService) =>
         {
-            var response = await authService.LoginAsync(request.Email, request.Password);
-            return Results.Ok(response);
-        });
-
-        // POST /api/auth/token/refresh - refreshes the token for the supplied credentials
-        group.MapPost("/token/refresh", async (LoginRequest request, IAuthService authService) =>
-        {
-            var response = await authService.LoginAsync(request.Email, request.Password);
+            var response = await authService.RefreshAsync(request.RefreshToken);
             return Results.Ok(response);
         });
 
