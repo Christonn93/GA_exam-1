@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 
 using Kursplassen.Api.Authentication;
@@ -68,6 +69,30 @@ public static class AuthenticationServiceExtensions
                                     Title = "Unauthorized",
                                     Status = StatusCodes.Status401Unauthorized,
                                     Detail = "Authentication is required to access this resource."
+                                });
+                        },
+
+                        // Return a JSON ProblemDetails body (instead of an empty 403) when the
+                        // authenticated account lacks the required role.
+                        OnForbidden = (forbidContext) =>
+                        {
+                            forbidContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+                            forbidContext.Response.ContentType = "application/json";
+
+                            var role = forbidContext.HttpContext.User
+                                .FindFirst(ClaimTypes.Role)?.Value;
+
+                            var detail = role is null
+                                ? "You do not have permission to access this resource."
+                                : $"Your role ({role}) does not have permission to access this resource.";
+
+                            return forbidContext.Response.WriteAsJsonAsync(
+                                new ProblemDetails
+                                {
+                                    Type = "https://tools.ietf.org/spec/v3.1#authorization_failed",
+                                    Title = "Forbidden",
+                                    Status = StatusCodes.Status403Forbidden,
+                                    Detail = detail
                                 });
                         }
                     };
