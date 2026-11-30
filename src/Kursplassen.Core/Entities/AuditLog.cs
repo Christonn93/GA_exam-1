@@ -54,6 +54,6 @@ public class AuditLog
 
     public string? UserAgent { get; set; }
 
-    // Timestamp stored as UTC (offset-aware)
-    public DateTimeOffset CreatedAtUtc { get; set; }
+    // Timestamp stored as UTC
+    public DateTime CreatedAtUtc { get; set; }
 }

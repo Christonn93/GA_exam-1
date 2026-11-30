@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kursplassen.IntegrationTests.Fixtures;
@@ -17,6 +18,16 @@ public class KursplassenWebApplicationFactory : WebApplicationFactory<Program>
     {
         // Run the real app under the Development environment
         builder.UseEnvironment("Development");
+
+        // Keep the test database empty: the Development demo-data seeder is for
+        // manual exploration, not for integration tests.
+        builder.ConfigureAppConfiguration((_, configuration) =>
+        {
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["SeedData:Enabled"] = "false"
+            });
+        });
 
         builder.ConfigureServices(services =>
         {

@@ -44,5 +44,5 @@ public class AuditLogResponse
 
     public string? UserAgent { get; set; }
 
-    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
 }

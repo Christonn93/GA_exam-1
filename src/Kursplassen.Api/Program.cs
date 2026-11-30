@@ -23,6 +23,10 @@ builder.Services
 
 var app = builder.Build();
 
+// Apply the demo data from the assignment appendix when SeedData:Enabled is true
+// (enabled in appsettings.Development.json only).
+await app.SeedDatabaseAsync();
+
 // Configure the HTTP pipeline (OpenAPI in dev, logging, authorization)
 app.UseApiPipeline();
 

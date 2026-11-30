@@ -58,7 +58,7 @@ collection:
           created: 1796000000000
           modified: 1796000000000
           isPrivate: false
-          description: "Public. Always creates a Participant. On 201 the script stores the new userId and logs in automatically."
+          description: "Public. Always creates a Participant. On 201 the script stores the new userId and logs in automatically. Change email first: seeded accounts (nora@example.com) already exist and return 409."
         method: POST
         url: "{{ _.baseUrl }}/api/auth/register"
         headers:
@@ -134,7 +134,7 @@ collection:
           created: 1796000000000
           modified: 1796000000000
           isPrivate: false
-          description: "Public. Stores token, refreshToken, userId, role and displayName in the active environment."
+          description: "Public. Stores token, refreshToken, userId, role and displayName in the active environment. Seeded participant: nora@example.com / Password1!."
         method: POST
         url: "{{ _.baseUrl }}/api/auth/login"
         headers:
@@ -177,7 +177,7 @@ collection:
           created: 1796000000000
           modified: 1796000000000
           isPrivate: false
-          description: "Public. Log in as an Instructor account. Replaces the current session (one active token at a time). See the README for how to promote an account."
+          description: "Public. Log in as an Instructor account. Replaces the current session. Seeded instructor: ida@example.com / Password1!. See the README for how to promote another account."
         method: POST
         url: "{{ _.baseUrl }}/api/auth/login"
         headers:
@@ -303,7 +303,7 @@ collection:
           created: 1796000000000
           modified: 1796000000000
           isPrivate: false
-          description: "Public. Only Published courses with StartsAtUtc in the future are returned."
+          description: "Public. Only Published courses with StartsAtUtc in the future are returned. Stores the first id in courseId when courseId is empty."
         method: GET
         url: "{{ _.baseUrl }}/api/courses"
         headers:
@@ -312,7 +312,19 @@ collection:
         authentication: {}
         scripts:
           preRequest: ""
-          afterResponse: ""
+          afterResponse: |-
+            const list = insomnia.response.json();
+            
+            if (insomnia.response.code === 200 && Array.isArray(list) && list.length > 0) {
+              if (!insomnia.environment.get('courseId')) {
+                insomnia.environment.set('courseId', list[0].id);
+                console.log('[course] Using the first published course for "Get course by id": ' + list[0].title + ' (' + list[0].id + ')');
+              } else {
+                console.log('[course] ' + list.length + ' published course(s).');
+              }
+            } else if (insomnia.response.code === 200) {
+              console.log('[course] No published, future courses.');
+            }
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -751,10 +763,10 @@ environments:
     isPrivate: false
   data:
     baseUrl: "http://localhost:5029"
-    email: "participant@example.com"
+    email: "nora@example.com"
     password: "Password1!"
     registerDisplayName: "Insomnia Participant"
-    instructorEmail: "instructor@example.com"
+    instructorEmail: "ida@example.com"
     instructorPassword: "Password1!"
     token: ""
     refreshToken: ""

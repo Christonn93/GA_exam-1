@@ -16,6 +16,7 @@ REST API for course publishing and participant registration, with authentication
   - [4. Apply database migrations](#4-apply-database-migrations)
   - [5. Run the API](#5-run-the-api)
 - [Testing](#testing)
+- [Demo data](#demo-data)
 - [Database](#database)
 - [Supporting files](#supporting-files)
 - [AI usage](#ai-usage)
@@ -30,8 +31,9 @@ Implemented so far:
 - **Cross-cutting concerns**: structured request logging, global exception handling (RFC 7807 `ProblemDetails`), rate limiting (fixed window, 100 req/min per partition, `429` on rejection), dev-only Swagger UI + Scalar, health check.
 - **Domain**: entities, DTOs, services and exceptions aligned with the assignment ER diagram; auth (BCrypt hashing, JWT), course and registration business logic.
 - **Data**: EF Core + SQLite, code-first, migration applied.
+- **Demo data**: idempotent seeder for the assignment appendix (6 users, 6 courses, 5 registrations), enabled in Development via `SeedData:Enabled`.
 
-Still pending: demo data seeding, final documentation prose, video, submission packaging.
+Still pending: final documentation prose, video, submission packaging.
 
 ## Technology stack
 
@@ -101,6 +103,10 @@ Kursplassen/                                            # Solution root
 │   ├── design-refleksjon.md
 │   └── Endpoint-defenitions.md
 │
+├── insomnia/
+│   ├── Kursplassen.insomnia.yaml
+│   └── README.md
+│
 ├── README.md
 ├── KI-refleksjon.md
 ├── requests.http
@@ -155,6 +161,55 @@ The API is then available at the configured local URL (e.g. `http://localhost:50
 dotnet test Kursplassen.sln
 ```
 
+## Demo data
+
+The assignment appendix (Vedlegg 1) is seeded automatically in Development by
+`src/Kursplassen.Infrastructure/Seeding/DatabaseSeeder.cs`. The seeder is
+idempotent: users are matched by email, and courses and registrations by fixed
+seed IDs, so restarting the API does not duplicate rows.
+
+Enable or disable it in `appsettings.Development.json`:
+
+```json
+"SeedData": {
+  "Enabled": true
+}
+```
+
+The base `appsettings.json` sets `Enabled` to `false`, so production is never
+seeded.
+
+All seeded accounts use the password `Password1!`.
+
+| Name | Email | Role |
+|---|---|---|
+| Ida Hansen | `ida@example.com` | Instructor |
+| Omar Ali | `omar@example.com` | Instructor |
+| Nora Berg | `nora@example.com` | Participant |
+| Emil Olsen | `emil@example.com` | Participant |
+| Sara Nilsen | `sara@example.com` | Participant |
+| Jonas Lund | `jonas@example.com` | Participant |
+
+| Course | Owner | Starts (UTC) | Location | Capacity | Status |
+|---|---|---|---|---|---|
+| Grunnleggende Python | Ida | 2026-12-15 09:00 | Sandefjord, rom A | 12 | Published |
+| Introduksjon til SQL | Omar | 2026-12-16 09:00 | Nettbasert | 2 | Published (full) |
+| REST API med ASP.NET Core | Ida | 2026-12-17 09:00 | Sandefjord, rom B | 10 | Draft |
+| Git og GitHub | Omar | 2026-12-18 09:00 | Nettbasert | 8 | Cancelled |
+| Docker for utviklere | Omar | 2026-11-10 09:00 | Sandefjord, rom A | 10 | Published (past) |
+| Sikkerhet i webapplikasjoner | Ida | 2026-12-21 09:00 | Nettbasert | 6 | Published |
+
+Registrations: Nora and Emil on *Grunnleggende Python* (active); Nora and Sara on
+*Introduksjon til SQL* (active, capacity 2 → full); Jonas on *Sikkerhet i
+webapplikasjoner* (cancelled).
+
+This reproduces the scenarios from the assignment: the public list returns only
+the three future published courses; SQL is full; cancelling frees a spot; and
+Draft, Cancelled and past courses reject registration.
+
+To start over, stop the API, delete `src/Kursplassen.Api/app.db`, apply the
+migration again and run the API. The seeder recreates the demo rows on startup.
+
 ## Database
 
 Code-first with EF Core migrations (Microsoft.EntityFrameworkCore.Sqlite provider, SQLite 3).
@@ -174,6 +229,8 @@ Code-first with EF Core migrations (Microsoft.EntityFrameworkCore.Sqlite provide
 - `docs/Checklist.md` – progress checklist.
 - `docs/design-refleksjon.md` – design reflection.
 - `docs/Endpoint-defenitions.md` – endpoint overview.
+- `insomnia/Kursplassen.insomnia.yaml` – importable Insomnia collection for all endpoints.
+- `insomnia/README.md` – import and usage guide for the collection.
 - `requests.http` – sample HTTP requests.
 - `video-link.txt` – demo video link.
 

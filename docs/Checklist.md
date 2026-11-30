@@ -10,7 +10,7 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 - [x] Velg database-first eller code-first med Entity Framework Core.
 - [x] Planlegg tydelig lagdeling med API-lag, tjenestelag og datatilgang.
 - [ ] Planlegg separate request- og response-DTO-er.
-- [ ] Avklar hvordan instruktørkontoer skal gjøres tilgjengelige i testdata; offentlig registrering skal bare opprette `Participant`.
+- [x] Avklar hvordan instruktørkontoer skal gjøres tilgjengelige i testdata; offentlig registrering skal bare opprette `Participant`.
 - [ ] Noter uklarheter som må avklares eller dokumenteres:
     - [ ] Hvordan offentlig lesing av kursdetaljer skal forstås opp mot kravet om at instruktører bare kan lese egne kurs.
     - [ ] Hvordan upubliserte kurs skal være tilgjengelige for eieren.
@@ -207,17 +207,17 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 
 ## 10. Legg inn testdata og prøv hele flyten
 
-- [ ] Gjør instruktørkontoer tilgjengelige for demonstrasjon.
-- [ ] Gjør deltakerkontoer tilgjengelige for demonstrasjon.
-- [ ] Legg inn kurs som dekker:
-    - [ ] Publisert, fremtidig kurs med ledige plasser.
-    - [ ] Fullbooket kurs.
-    - [ ] Utkast.
-    - [ ] Avlyst kurs.
-    - [ ] Startet eller tidligere kurs.
-- [ ] Legg inn aktive og avbestilte påmeldinger.
-- [ ] Dokumenter hvordan testdata opprettes.
-- [ ] Kontroller datoene slik at demonstrasjonen viser riktige tilfeller.
+- [x] Gjør instruktørkontoer tilgjengelige for demonstrasjon.
+- [x] Gjør deltakerkontoer tilgjengelige for demonstrasjon.
+- [x] Legg inn kurs som dekker:
+    - [x] Publisert, fremtidig kurs med ledige plasser.
+    - [x] Fullbooket kurs.
+    - [x] Utkast.
+    - [x] Avlyst kurs.
+    - [x] Startet eller tidligere kurs.
+- [x] Legg inn aktive og avbestilte påmeldinger.
+- [x] Dokumenter hvordan testdata opprettes.
+- [x] Kontroller datoene slik at demonstrasjonen viser riktige tilfeller.
 - [ ] Kjør manuelt gjennom:
     - [ ] Registrering og innlogging.
     - [ ] Visning av kursliste og kursdetaljer.

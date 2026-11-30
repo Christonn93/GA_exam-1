@@ -8,6 +8,7 @@ using Kursplassen.Core.Services;
 using Kursplassen.Core.Validation;
 using Kursplassen.Infrastructure.Data;
 using Kursplassen.Infrastructure.Repositories;
+using Kursplassen.Infrastructure.Seeding;
 
 using FluentValidation;
 
@@ -53,6 +54,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IPassHashService, PassHashService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+        // Register the idempotent demo-data seeder from the assignment appendix (Vedlegg 1)
+        services.AddScoped<DatabaseSeeder>();
 
         // Required by CurrentUserService to read the authenticated principal
         services.AddHttpContextAccessor();
