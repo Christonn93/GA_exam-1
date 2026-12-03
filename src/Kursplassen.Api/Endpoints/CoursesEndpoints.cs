@@ -21,6 +21,15 @@ public static class CoursesEndpoints
             return Results.Ok(courses);
         });
 
+        // GET /api/courses/mine - the signed-in instructor's own courses (including drafts)
+        group.MapGet("/mine", async (
+            ICurrentUserService currentUser,
+            ICourseService courseService) =>
+        {
+            var courses = await courseService.GetMineAsync(currentUser.UserId);
+            return Results.Ok(courses);
+        }).RequireAuthorization(policy => policy.RequireRole("Instructor"));
+
         // GET /api/courses/{courseId} - public course detail with counts
         group.MapGet("/{courseId:guid}", async (Guid courseId, ICourseService courseService) =>
         {
@@ -46,6 +55,17 @@ public static class CoursesEndpoints
             ICurrentUserService currentUser) =>
         {
             var response = await courseService.UpdateAsync(currentUser.UserId, courseId, request);
+            return Results.Ok(response);
+        }).RequireAuthorization(policy => policy.RequireRole("Instructor"));
+
+        // PATCH /api/courses/{courseId} - owner updates a subset of fields
+        group.MapPatch("/{courseId:guid}", async (
+            Guid courseId,
+            PatchCourseRequest request,
+            ICourseService courseService,
+            ICurrentUserService currentUser) =>
+        {
+            var response = await courseService.PatchAsync(currentUser.UserId, courseId, request);
             return Results.Ok(response);
         }).RequireAuthorization(policy => policy.RequireRole("Instructor"));
 

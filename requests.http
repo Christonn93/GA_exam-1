@@ -50,6 +50,11 @@ Content-Type: application/json
 GET {{baseUrl}}/api/courses
 Accept: application/json
 
+### List my own courses (including drafts) — Instructor only
+GET {{baseUrl}}/api/courses/mine
+Authorization: Bearer <accessToken>
+Accept: application/json
+
 ### Get course details (capacity, active registrations, available spots)
 GET {{baseUrl}}/api/courses/{courseId}
 Accept: application/json

@@ -10,6 +10,9 @@ public interface ICourseRepository
     // List published courses that haven't started yet
     Task<IReadOnlyList<Course>> GetUpcomingPublishedAsync();
 
+    // List every course owned by the given instructor (including drafts)
+    Task<IReadOnlyList<Course>> GetByOwnerAsync(Guid ownerUserId);
+
     // Persist a new course and return the tracked entity
     Task<Course> AddAsync(Course course);
 

@@ -31,6 +31,13 @@ public class CourseRepository : ICourseRepository
             .OrderBy(course => course.StartsAtUtc)
             .ToListAsync();
 
+    // Load every course owned by an instructor, newest first, including drafts
+    public async Task<IReadOnlyList<Course>> GetByOwnerAsync(Guid ownerUserId)
+        => await _context.Courses
+            .Where(course => course.OwnerUserId == ownerUserId)
+            .OrderByDescending(course => course.CreatedAtUtc)
+            .ToListAsync();
+
     // Track and persist a new course, then return it so callers
     // can read DB-generated values (e.g. Id)
     public async Task<Course> AddAsync(Course course)
