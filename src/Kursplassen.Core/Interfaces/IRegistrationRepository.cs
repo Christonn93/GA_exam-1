@@ -1,4 +1,5 @@
 using Kursplassen.Core.Entities;
+using Kursplassen.Core.Enums;
 
 namespace Kursplassen.Core.Interfaces;
 
@@ -10,8 +11,9 @@ public interface IRegistrationRepository
     // List all registrations belonging to a participant
     Task<IReadOnlyList<Registration>> GetByParticipantAsync(Guid participantUserId);
 
-    // Persist a new registration and return the tracked entity
-    Task<Registration> AddAsync(Registration registration);
+    // Atomically add an active registration if the course still has capacity.
+    // Returns Added, CourseFull or Duplicate.
+    Task<RegistrationAddResult> TryAddActiveAsync(Registration registration, int capacity);
 
     // Persist changes to an existing registration (null if not found)
     Task<Registration?> UpdateAsync(Registration registration);

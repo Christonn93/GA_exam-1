@@ -28,5 +28,15 @@ public class RegistrationConfiguration : IEntityTypeConfiguration<Registration>
 
         // Nullable "shadow" column used for uniqueness (e.g. one active registration per user/course)
         builder.Property(registration => registration.ActiveParticipantUserId).IsRequired(false);
+
+        // Database-level guard against duplicate active registrations.
+        // Cancelled rows store NULL here, and NULLs are distinct in a unique index,
+        // so a participant can cancel and later register again.
+        builder.HasIndex(registration => new
+            {
+                registration.CourseId,
+                registration.ActiveParticipantUserId
+            })
+            .IsUnique();
     }
 }

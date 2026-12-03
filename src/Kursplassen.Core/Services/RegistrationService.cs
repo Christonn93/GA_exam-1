@@ -35,13 +35,6 @@ public class RegistrationService : IRegistrationService
             throw new ConflictException("Cannot register for a course that has already started.");
         }
 
-        // Capacity must leave room for at least one more spot
-        var activeCount = await _registrationRepository.GetActiveCountAsync(courseId);
-        if (activeCount >= course.Capacity)
-        {
-            throw new ConflictException("This course is fully booked.");
-        }
-
         // A participant may hold only one active registration per course
         var duplicate = await _registrationRepository.GetActiveByCourseAndParticipantAsync(courseId, participantUserId);
         if (duplicate is not null)
@@ -57,21 +50,32 @@ public class RegistrationService : IRegistrationService
             Status = RegistrationStatus.Active,
             RegisteredAtUtc = DateTime.UtcNow,
             CancelledAtUtc = null,
-            ActiveParticipantUserId = participantUserId,
-            Course = course
+            ActiveParticipantUserId = participantUserId
         };
 
-        var saved = await _registrationRepository.AddAsync(registration);
+        // The repository checks capacity and inserts in one transaction, so two
+        // simultaneous requests cannot both take the last seat.
+        var result = await _registrationRepository.TryAddActiveAsync(registration, course.Capacity);
+
+        if (result == RegistrationAddResult.CourseFull)
+        {
+            throw new ConflictException("This course is fully booked.");
+        }
+
+        if (result == RegistrationAddResult.Duplicate)
+        {
+            throw new ConflictException("You already have an active registration for this course.");
+        }
 
         return new RegistrationResponse
         {
-            Id = saved.Id,
-            CourseId = saved.CourseId,
+            Id = registration.Id,
+            CourseId = registration.CourseId,
             CourseTitle = course.Title,
-            ParticipantUserId = saved.ParticipantUserId,
-            Status = saved.Status.ToString(),
-            RegisteredAtUtc = saved.RegisteredAtUtc,
-            CancelledAtUtc = saved.CancelledAtUtc
+            ParticipantUserId = registration.ParticipantUserId,
+            Status = registration.Status.ToString(),
+            RegisteredAtUtc = registration.RegisteredAtUtc,
+            CancelledAtUtc = registration.CancelledAtUtc
         };
     }
 

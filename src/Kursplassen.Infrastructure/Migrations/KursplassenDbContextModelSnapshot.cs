@@ -164,9 +164,10 @@ namespace Kursplassen.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CourseId");
-
                     b.HasIndex("ParticipantUserId");
+
+                    b.HasIndex("CourseId", "ActiveParticipantUserId")
+                        .IsUnique();
 
                     b.ToTable("registrations", (string)null);
                 });

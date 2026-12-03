@@ -2,12 +2,17 @@ using Kursplassen.Core.Entities;
 using Kursplassen.Core.Enums;
 using Kursplassen.Core.Interfaces;
 using Kursplassen.Infrastructure.Data;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace Kursplassen.Infrastructure.Repositories;
 
 public class RegistrationRepository : IRegistrationRepository
 {
+    private const int MaxAttempts = 5;
+    private const int BaseDelayMilliseconds = 25;
+
     // EF Core context used for all registration queries and writes
     protected readonly KursplassenDbContext _context;
 
@@ -30,13 +35,107 @@ public class RegistrationRepository : IRegistrationRepository
             .OrderByDescending(registration => registration.RegisteredAtUtc)
             .ToListAsync();
 
-    // Track and persist a new registration, then return the same instance
-    // so callers can read any DB-generated values (e.g. Id)
-    public async Task<Registration> AddAsync(Registration registration)
+    // Check capacity and insert inside one serializable transaction.
+    // The transaction prevents two requests from both observing the last free seat.
+    public async Task<RegistrationAddResult> TryAddActiveAsync(Registration registration, int capacity)
     {
-        _context.Registrations.Add(registration);
-        await _context.SaveChangesAsync();
-        return registration;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await TryAddActiveOnceAsync(registration, capacity);
+            }
+            catch (Exception exception) when (IsTransientLock(exception) && attempt < MaxAttempts)
+            {
+                // The transaction rolled back; detach the entity before retrying.
+                _context.ChangeTracker.Clear();
+                await Task.Delay(BaseDelayMilliseconds * attempt);
+            }
+        }
+    }
+
+    private async Task<RegistrationAddResult> TryAddActiveOnceAsync(Registration registration, int capacity)
+    {
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable);
+
+        try
+        {
+            var activeCount = await _context.Registrations.CountAsync(record =>
+                record.CourseId == registration.CourseId &&
+                record.Status == RegistrationStatus.Active);
+
+            if (activeCount >= capacity)
+            {
+                await transaction.RollbackAsync();
+                return RegistrationAddResult.CourseFull;
+            }
+
+            _context.Registrations.Add(registration);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return RegistrationAddResult.Added;
+        }
+        catch (DbUpdateException exception) when (IsUniqueConstraintViolation(exception))
+        {
+            await transaction.RollbackAsync();
+            _context.ChangeTracker.Clear();
+
+            // The unique index on (course_id, active_participant_user_id) caught
+            // a duplicate that passed the service-level pre-check.
+            return RegistrationAddResult.Duplicate;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            _context.ChangeTracker.Clear();
+            throw;
+        }
+    }
+
+    private static bool IsUniqueConstraintViolation(DbUpdateException exception)
+    {
+        if (exception.InnerException is SqliteException sqlite)
+        {
+            return sqlite.SqliteErrorCode == 19 &&
+                   (sqlite.SqliteExtendedErrorCode == 2067 || // SQLITE_CONSTRAINT_UNIQUE
+                    sqlite.SqliteExtendedErrorCode == 1555);   // SQLITE_CONSTRAINT_PRIMARYKEY
+        }
+
+        // MySQL duplicate-key error (1062), without a compile-time dependency on
+        // the MySQL provider.
+        return GetProviderErrorNumber(exception.InnerException) == 1062;
+    }
+
+    private static bool IsTransientLock(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SqliteException sqlite &&
+                (sqlite.SqliteErrorCode == 5 || sqlite.SqliteErrorCode == 6))
+            {
+                return true;
+            }
+
+            // MySQL lock wait timeout (1205) and deadlock (1213).
+            var number = GetProviderErrorNumber(current);
+            if (number is 1205 or 1213)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int? GetProviderErrorNumber(Exception? exception)
+    {
+        var value = exception?.GetType()
+            .GetProperty("Number")?
+            .GetValue(exception);
+
+        return value is int number ? number : null;
     }
 
     // Mark the given registration as modified, persist all changes,

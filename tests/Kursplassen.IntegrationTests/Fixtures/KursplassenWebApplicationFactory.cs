@@ -11,8 +11,12 @@ namespace Kursplassen.IntegrationTests.Fixtures;
 
 public class KursplassenWebApplicationFactory : WebApplicationFactory<Program>
 {
-    // Shared in-memory SQLite connection so all scoped DbContexts share one database.
-    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    // A unique file-backed SQLite database per test host. Unlike a single shared
+    // in-memory connection, a file allows concurrent requests to use independent
+    // connections, which is required to test registration concurrency realistically.
+    private readonly string _databasePath = Path.Combine(
+        Path.GetTempPath(),
+        $"kursplassen-tests-{Guid.NewGuid():N}.db");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -31,7 +35,7 @@ public class KursplassenWebApplicationFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
-            // Replace the configured SQLite (file) DbContext with an in-memory one.
+            // Replace the configured SQLite (file) DbContext with the per-test file.
             var descriptor = services.SingleOrDefault(
                 d => d.ServiceType == typeof(DbContextOptions<KursplassenDbContext>));
             if (descriptor is not null)
@@ -39,13 +43,12 @@ public class KursplassenWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            // All DbContexts share the same open connection (required for :memory:)
-            services.AddDbContext<KursplassenDbContext>(options => options.UseSqlite(_connection));
+            // Each scoped DbContext opens its own connection to the same file, so
+            // concurrent requests can genuinely overlap.
+            services.AddDbContext<KursplassenDbContext>(options =>
+                options.UseSqlite($"Data Source={_databasePath}"));
 
-            // Open before migrating so the schema is built on the shared connection
-            _connection.Open();
-
-            // Apply the EF Core migration so the in-memory database is created.
+            // Apply the EF Core migrations so the schema exists before the first test.
             using var serviceProvider = services.BuildServiceProvider();
             using var scope = serviceProvider.CreateScope();
             scope.ServiceProvider.GetRequiredService<KursplassenDbContext>().Database.Migrate();
@@ -54,11 +57,20 @@ public class KursplassenWebApplicationFactory : WebApplicationFactory<Program>
 
     protected override void Dispose(bool disposing)
     {
-        // Release the shared connection when the factory is torn down
+        // Release pooled connections before deleting the test database file.
         if (disposing)
         {
-            _connection.Dispose();
+            SqliteConnection.ClearAllPools();
+
+            foreach (var path in new[] { _databasePath, $"{_databasePath}-shm", $"{_databasePath}-wal" })
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
         }
+
         base.Dispose(disposing);
     }
 }
