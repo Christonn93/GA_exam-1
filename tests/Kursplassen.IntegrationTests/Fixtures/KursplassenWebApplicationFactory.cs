@@ -11,6 +11,16 @@ namespace Kursplassen.IntegrationTests.Fixtures;
 
 public class KursplassenWebApplicationFactory : WebApplicationFactory<Program>
 {
+    // Test-only signing key. It is set as an environment variable before the host
+    // is constructed because AddApiAuthentication reads JWT:SecretKey during
+    // service registration, before WebApplicationFactory's configuration hooks run.
+    private const string TestJwtSecretKey = "integration-test-only-signing-key-0123456789abcdef";
+
+    static KursplassenWebApplicationFactory()
+    {
+        Environment.SetEnvironmentVariable("JWT__SecretKey", TestJwtSecretKey);
+    }
+
     // A unique file-backed SQLite database per test host. Unlike a single shared
     // in-memory connection, a file allows concurrent requests to use independent
     // connections, which is required to test registration concurrency realistically.

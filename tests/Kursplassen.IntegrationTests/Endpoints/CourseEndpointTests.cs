@@ -153,6 +153,65 @@ public class CourseEndpointTests : IClassFixture<KursplassenWebApplicationFactor
     }
 
     [Fact]
+    public async Task Create_WithCapacityBelowOne_ReturnsBadRequest()
+    {
+        // Arrange
+        await InstructorTokenAsync();
+        var request = NewCourseRequest("Zero seats");
+        request.Capacity = 0;
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/courses", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_WithCapacityBelowOne_ReturnsBadRequest()
+    {
+        // Arrange: an existing course owned by this instructor.
+        await InstructorTokenAsync();
+        var create = await _client.PostAsJsonAsync("/api/courses", NewCourseRequest("Update capacity"));
+        var created = await create.Content.ReadFromJsonAsync<CourseResponse>();
+        Assert.NotNull(created);
+
+        var update = new UpdateCourseRequest
+        {
+            Title = created.Title,
+            Description = created.Description,
+            StartsAtUtc = created.StartsAtUtc,
+            EndsAtUtc = created.EndsAtUtc,
+            Location = created.Location,
+            Capacity = 0,
+            Status = CourseStatus.Draft
+        };
+
+        // Act
+        var response = await _client.PutAsJsonAsync($"/api/courses/{created.Id}", update);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Patch_WithCapacityBelowOne_ReturnsBadRequest()
+    {
+        // Arrange: an existing course owned by this instructor.
+        await InstructorTokenAsync();
+        var create = await _client.PostAsJsonAsync("/api/courses", NewCourseRequest("Patch capacity"));
+        var created = await create.Content.ReadFromJsonAsync<CourseResponse>();
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.PatchAsJsonAsync(
+            $"/api/courses/{created.Id}", new { capacity = 0 });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Update_AnotherInstructorsCourse_ReturnsForbidden()
     {
         // Arrange: the owner creates a course.

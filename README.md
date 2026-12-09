@@ -15,8 +15,9 @@ REST API for course publishing and participant registration, with authentication
   - [1. Restore tools and dependencies](#1-restore-tools-and-dependencies)
   - [2. Database file](#2-database-file)
   - [3. Check database configuration](#3-check-database-configuration)
-  - [4. Apply database migrations](#4-apply-database-migrations)
-  - [5. Run the API](#5-run-the-api)
+  - [4. Configure the JWT signing key](#4-configure-the-jwt-signing-key)
+  - [5. Apply database migrations](#5-apply-database-migrations)
+  - [6. Run the API](#6-run-the-api)
 - [Testing](#testing)
 - [Demo data](#demo-data)
 - [Database](#database)
@@ -139,13 +140,26 @@ The API uses a local SQLite database file (`app.db`). No server or container is 
 
 Confirm the connection string `ConnectionStrings:Kursplassen` points to the SQLite file (default `Data Source=app.db`).
 
-### 4. Apply database migrations
+### 4. Configure the JWT signing key
+
+`JWT:SecretKey` is intentionally not committed. In Development it is read from
+the .NET user-secrets store, which lives outside the repository:
+
+```bash
+dotnet user-secrets set "JWT:SecretKey" "$(openssl rand -base64 48)" --project src/Kursplassen.Api
+```
+
+For shared or production environments, supply the value through an environment
+variable (`JWT__SecretKey`) or your platform's secret manager. The API fails
+fast at startup when the key is missing.
+
+### 5. Apply database migrations
 
 ```bash
 dotnet ef database update --project src/Kursplassen.Infrastructure --startup-project src/Kursplassen.Api
 ```
 
-### 5. Run the API
+### 6. Run the API
 
 ```bash
 dotnet run --project src/Kursplassen.Api
@@ -164,7 +178,7 @@ The API is then available at the configured local URL (e.g. `http://localhost:50
 dotnet test Kursplassen.sln
 ```
 
-The suite contains 4 unit tests for `AuthService` (Moq) and 16 integration tests that go through the HTTP boundary with `WebApplicationFactory`. Integration tests use a temporary SQLite file, not the development database. They cover authentication, course ownership, registration rules (draft, started, full, duplicate), cancellation, and races for the last seat and duplicate active registrations.
+The suite contains 5 unit tests (Moq) and 20 integration tests that go through the HTTP boundary with `WebApplicationFactory`. Integration tests use a temporary SQLite file, not the development database, and supply their own JWT signing key so they do not depend on user-secrets. They cover authentication, course ownership, validation, registration rules (draft, started, full, duplicate), cancellation, and races for the last seat and duplicate active registrations.
 
 ## Demo data
 
@@ -249,7 +263,7 @@ Verified manually: 105 requests to `/api/auth/login` from the same client produc
 
 ### Configuration
 
-`appsettings.Development.json` contains a local-only JWT signing key and the SQLite connection string. Override `JWT:SecretKey` with user-secrets or environment variables for any shared or production environment.
+`appsettings.Development.json` contains the SQLite connection string but no JWT signing key. `JWT:SecretKey` must come from the .NET user-secrets store (Development), an environment variable (`JWT__SecretKey`), or another secret manager. See [Configure the JWT signing key](#4-configure-the-jwt-signing-key).
 
 ## Known limitations and possible improvements
 

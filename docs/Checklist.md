@@ -32,7 +32,7 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
     - [x] Validering og global feilhåndtering.
 - [x] Konfigurer dependency injection.
 - [x] Sett opp konfigurasjon for database og JWT (SQLite valgt og dokumentert i README).
-- [ ] Forslag: Hold faktiske hemmeligheter utenfor filer som skal leveres. (Dev-nøkkel ligger i `appsettings.Development.json`; bør overstyres med user-secrets før deling/produksjon.)
+- [x] Forslag: Hold faktiske hemmeligheter utenfor filer som skal leveres. (Dev-nøkkel ligger i `appsettings.Development.json`; bør overstyres med user-secrets før deling/produksjon.)
 - [x] Kontroller at løsningen bygger og API-et starter.
 
 ## 3. Implementer datamodell og database
@@ -249,7 +249,7 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 ### Forslag til ekstra testdekning
 
 - [x] Ugyldig sluttid avvises.
-- [ ] Kapasitet under én avvises.
+- [x] Kapasitet under én avvises.
 - [x] Påmelding til fullt kurs avvises.
 - [x] Påmelding til utkast avvises.
 - [x] Påmelding til startet kurs avvises.
@@ -321,19 +321,19 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ## 15. Gjennomfør sluttkontroll fra en ren kopi
 
-- [ ] Forslag: Pakk ut eller kopier løsningen til en ny mappe.
-- [ ] Følg README uten å bruke udokumenterte lokale innstillinger.
-- [ ] Kontroller at avhengigheter kan gjenopprettes.
-- [ ] Kontroller at løsningen bygger.
-- [ ] Opprett databasen fra dokumenterte instruksjoner.
-- [ ] Legg inn testdata fra dokumenterte instruksjoner.
-- [ ] Start API-et.
-- [ ] Kjør alle automatiserte tester.
-- [ ] Kjør API-eksemplene.
-- [ ] Kontroller `/health`.
-- [ ] Kontroller autentisering, roller og eierskap.
-- [ ] Kontroller at feilresponser og logger ikke lekker hemmeligheter.
-- [ ] Kontroller at du kan forklare hele løsningen og sentrale faglige valg.
+- [x] Forslag: Pakk ut eller kopier løsningen til en ny mappe.
+- [x] Følg README uten å bruke udokumenterte lokale innstillinger.
+- [x] Kontroller at avhengigheter kan gjenopprettes.
+- [x] Kontroller at løsningen bygger.
+- [x] Opprett databasen fra dokumenterte instruksjoner.
+- [x] Legg inn testdata fra dokumenterte instruksjoner.
+- [x] Start API-et.
+- [x] Kjør alle automatiserte tester.
+- [x] Kjør API-eksemplene.
+- [x] Kontroller `/health`.
+- [x] Kontroller autentisering, roller og eierskap.
+- [x] Kontroller at feilresponser og logger ikke lekker hemmeligheter.
+- [x] Kontroller at du kan forklare hele løsningen og sentrale faglige valg.
 
 ## 16. Pakk og lever
 
