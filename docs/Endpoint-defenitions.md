@@ -26,7 +26,7 @@ These are added beyond the required set.
 |--------|-------------------------|---------------|-------------------------------------------------------------------|
 | GET    | `/api/courses/mine`     | Instructor    | Lists every course owned by the instructor, including drafts.     |
 | PATCH  | `/api/courses/{courseId}` | CourseOwner  | Applies a partial update (only the provided fields).              |
-| GET    | `/api/user/{userId}`    | Authenticated | Returns a user's public profile (display name and role).          |
+| GET    | `/api/user/{userId}`    | Authenticated | Returns a user's public profile plus their active and inactive courses. |
 | GET    | `/api/audit`            | Instructor    | Lists audit-log entries.                                          |
 | GET    | `/api/audit/{auditId}`  | Instructor    | Returns a single audit-log entry.                                 |
 

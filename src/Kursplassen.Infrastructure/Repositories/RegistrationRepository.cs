@@ -35,6 +35,15 @@ public class RegistrationRepository : IRegistrationRepository
             .OrderByDescending(registration => registration.RegisteredAtUtc)
             .ToListAsync();
 
+    // Same list as above, but with each registration's course eager-loaded so
+    // callers can project course data without extra round-trips
+    public async Task<IReadOnlyList<Registration>> GetByParticipantWithCourseAsync(Guid participantUserId)
+        => await _context.Registrations
+            .Include(registration => registration.Course)
+            .Where(registration => registration.ParticipantUserId == participantUserId)
+            .OrderByDescending(registration => registration.RegisteredAtUtc)
+            .ToListAsync();
+
     // Check capacity and insert inside one serializable transaction.
     // The transaction prevents two requests from both observing the last free seat.
     public async Task<RegistrationAddResult> TryAddActiveAsync(Registration registration, int capacity)

@@ -2,6 +2,8 @@
 
 REST API for course publishing and participant registration, with authentication, course ownership and self-service registrations.
 
+![screenshot](Screenshot_2026-12-09_at_12-58-26_Kursplassen-API.png)
+
 ## Table of contents
 
 - [Project status](#project-status)
@@ -11,29 +13,30 @@ REST API for course publishing and participant registration, with authentication
 - [Getting started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [1. Restore tools and dependencies](#1-restore-tools-and-dependencies)
-  - [2. Start SQLite](#2-start-sqlite)
+  - [2. Database file](#2-database-file)
   - [3. Check database configuration](#3-check-database-configuration)
   - [4. Apply database migrations](#4-apply-database-migrations)
   - [5. Run the API](#5-run-the-api)
 - [Testing](#testing)
 - [Demo data](#demo-data)
 - [Database](#database)
+- [Design decisions](#design-decisions)
+- [Known limitations and possible improvements](#known-limitations-and-possible-improvements)
 - [Supporting files](#supporting-files)
 - [AI usage](#ai-usage)
 
 ## Project status
 
-**In progress.**
+**Code complete for the assignment scope.** The API, database, seed data and tests are in place. Remaining deliverables: finish `KI-refleksjon.md`, record the 8–12 minute video, and package the ZIP.
 
-Implemented so far:
+Implemented:
 
 - **HTTP surface (Minimal API)**: health check, root landing page, auth endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/token`, `/api/auth/token/refresh`), course endpoints (`GET`/`POST /api/courses`, `GET /api/courses/mine`, `GET`/`PUT`/`PATCH`/`DELETE /api/courses/{courseId}`), registration endpoints (`POST /api/courses/{courseId}/registrations`, `GET /api/registrations/mine`, `DELETE /api/registrations/{registrationId}`).
 - **Cross-cutting concerns**: structured request logging, global exception handling (RFC 7807 `ProblemDetails`), rate limiting (fixed window, 100 req/min per partition, `429` on rejection), dev-only Swagger UI + Scalar, health check.
 - **Domain**: entities, DTOs, services and exceptions aligned with the assignment ER diagram; auth (BCrypt hashing, JWT), course and registration business logic.
 - **Data**: EF Core + SQLite, code-first, migration applied.
+- **Registration integrity**: a unique index on `(CourseId, ActiveParticipantUserId)` prevents duplicate active registrations, and `RegistrationRepository.TryAddActiveAsync` runs the capacity check and insert in one serializable transaction, so concurrent requests cannot oversell a course.
 - **Demo data**: idempotent seeder for the assignment appendix (6 users, 6 courses, 5 registrations), enabled in Development via `SeedData:Enabled`.
-
-Still pending: final documentation prose, video, submission packaging.
 
 ## Technology stack
 
@@ -128,7 +131,7 @@ dotnet tool restore
 dotnet restore
 ```
 
-### 2. Start SQLite
+### 2. Database file
 
 The API uses a local SQLite database file (`app.db`). No server or container is needed.
 
@@ -160,6 +163,8 @@ The API is then available at the configured local URL (e.g. `http://localhost:50
 ```bash
 dotnet test Kursplassen.sln
 ```
+
+The suite contains 4 unit tests for `AuthService` (Moq) and 16 integration tests that go through the HTTP boundary with `WebApplicationFactory`. Integration tests use a temporary SQLite file, not the development database. They cover authentication, course ownership, registration rules (draft, started, full, duplicate), cancellation, and races for the last seat and duplicate active registrations.
 
 ## Demo data
 
@@ -221,14 +226,46 @@ Code-first with EF Core migrations (Microsoft.EntityFrameworkCore.Sqlite provide
    dotnet ef database update --project src/Kursplassen.Infrastructure --startup-project src/Kursplassen.Api
    ```
 
+## Design decisions
+
+### Database choice
+
+The assignment text names MySQL. This solution uses SQLite after the choice was approved by the course instructor (Ali). The domain model, EF Core configurations, repositories and services are provider-agnostic; moving to MySQL means changing the provider package and connection string and regenerating the migrations.
+
+### Concurrency
+
+Registration is protected at two levels:
+
+- A unique index on `(course_id, active_participant_user_id)` stops a participant from holding two active registrations for the same course.
+- `RegistrationRepository.TryAddActiveAsync` counts active registrations and inserts in one serializable transaction, so two participants cannot both take the last seat.
+
+The integration suite contains races for both cases.
+
+### Rate limiting
+
+The API uses one global fixed-window limiter: 100 requests per minute per authenticated user, or per IP address for anonymous requests. Registration and login are anonymous, so repeated attempts share an IP bucket. Rejected requests receive `429 Too Many Requests`, a `Retry-After` header and a `ProblemDetails` body. A stricter auth-only limiter is listed as a possible improvement; the current choice keeps the configuration small and still protects the whole API.
+
+Verified manually: 105 requests to `/api/auth/login` from the same client produced `429` once the window limit was reached.
+
+### Configuration
+
+`appsettings.Development.json` contains a local-only JWT signing key and the SQLite connection string. Override `JWT:SecretKey` with user-secrets or environment variables for any shared or production environment.
+
+## Known limitations and possible improvements
+
+- `GET /api/courses/{courseId}` returns any course by id, including drafts and cancelled courses. A stricter policy would return `404` unless the course is published or the caller owns it.
+- Course capacity can be updated below the number of active registrations. Available spots are clamped to zero, but the course remains over capacity until registrations are cancelled.
+- Rate limiting is global rather than a dedicated auth-only policy. A stricter limiter for `/api/auth/login` and `/api/auth/register` is a natural next step.
+
 ## Supporting files
 
 - `README.md` – this file.
 - `KI-refleksjon.md` – AI usage reflection.
 - `docs/Assignment.md` – exam assignment text.
 - `docs/Checklist.md` – progress checklist.
-- `docs/design-refleksjon.md` – design reflection.
+- `docs/Design-refleksjon.md` – design reflection.
 - `docs/Endpoint-defenitions.md` – endpoint overview.
+- `docs/video-script.md` – video script and recording plan.
 - `insomnia/Kursplassen.insomnia.yaml` – importable Insomnia collection for all endpoints.
 - `insomnia/README.md` – import and usage guide for the collection.
 - `requests.http` – sample HTTP requests.

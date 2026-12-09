@@ -145,4 +145,31 @@ public class CourseEndpointTests : IClassFixture<KursplassenWebApplicationFactor
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Update_AnotherInstructorsCourse_ReturnsForbidden()
+    {
+        // Arrange: the owner creates a course.
+        await InstructorTokenAsync();
+        var create = await _client.PostAsJsonAsync("/api/courses", NewCourseRequest("Owned course"));
+        var created = await create.Content.ReadFromJsonAsync<CourseResponse>();
+        Assert.NotNull(created);
+
+        // Act: a different instructor tries to update the same course.
+        await InstructorTokenAsync();
+        var update = new UpdateCourseRequest
+        {
+            Title = "Hijacked title",
+            Description = created.Description,
+            StartsAtUtc = created.StartsAtUtc,
+            EndsAtUtc = created.EndsAtUtc,
+            Location = created.Location,
+            Capacity = created.Capacity,
+            Status = CourseStatus.Draft
+        };
+        var response = await _client.PutAsJsonAsync($"/api/courses/{created.Id}", update);
+
+        // Assert: ownership is enforced before any change is persisted.
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }

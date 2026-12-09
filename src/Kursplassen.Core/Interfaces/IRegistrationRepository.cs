@@ -11,6 +11,9 @@ public interface IRegistrationRepository
     // List all registrations belonging to a participant
     Task<IReadOnlyList<Registration>> GetByParticipantAsync(Guid participantUserId);
 
+    // List a participant's registrations with the related course loaded
+    Task<IReadOnlyList<Registration>> GetByParticipantWithCourseAsync(Guid participantUserId);
+
     // Atomically add an active registration if the course still has capacity.
     // Returns Added, CourseFull or Duplicate.
     Task<RegistrationAddResult> TryAddActiveAsync(Registration registration, int capacity);

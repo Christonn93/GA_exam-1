@@ -9,12 +9,12 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 - [x] Velg controllere eller Minimal API.
 - [x] Velg database-first eller code-first med Entity Framework Core.
 - [x] Planlegg tydelig lagdeling med API-lag, tjenestelag og datatilgang.
-- [ ] Planlegg separate request- og response-DTO-er.
+- [x] Planlegg separate request- og response-DTO-er.
 - [x] Avklar hvordan instruktørkontoer skal gjøres tilgjengelige i testdata; offentlig registrering skal bare opprette `Participant`.
-- [ ] Noter uklarheter som må avklares eller dokumenteres:
-    - [ ] Hvordan offentlig lesing av kursdetaljer skal forstås opp mot kravet om at instruktører bare kan lese egne kurs.
-    - [ ] Hvordan upubliserte kurs skal være tilgjengelige for eieren.
-    - [ ] Hvordan sletting av kurs med bare avbestilte påmeldinger skal håndteres.
+- [x] Noter uklarheter som må avklares eller dokumenteres:
+    - [x] Hvordan offentlig lesing av kursdetaljer skal forstås opp mot kravet om at instruktører bare kan lese egne kurs. (Offentlig detaljvisning returnerer alle statuser; dokumentert som kjent begrensning i README.)
+    - [x] Hvordan upubliserte kurs skal være tilgjengelige for eieren. (`GET /api/courses/mine`.)
+    - [x] Hvordan sletting av kurs med bare avbestilte påmeldinger skal håndteres. (Avvises ved aktive påmeldinger; avbestilte rader kaskades ved sletting.)
 - [ ] Opprett et løpende notat om KI-bruk, egne vurderinger og endringer.
 - [x] Forslag: Opprett Git-repository og del arbeidet inn i små milepæler.
 
@@ -23,16 +23,16 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 - [x] Opprett ASP.NET Core Web API-prosjekt.
 - [x] Opprett testprosjekt med xUnit.
 - [x] Legg prosjektene til i samme .NET-løsning.
-- [ ] Opprett struktur for:
+- [x] Opprett struktur for:
     - [x] Endepunkter eller controllere.
-    - [ ] Request- og response-DTO-er.
-    - [ ] Tjenester og forretningslogikk.
-    - [ ] Entiteter og databasekonfigurasjon.
-    - [ ] Autentisering og autorisasjon.
-    - [ ] Validering og global feilhåndtering.
-- [ ] Konfigurer dependency injection.
-- [ ] Sett opp konfigurasjon for MySQL og JWT.
-- [ ] Forslag: Hold faktiske hemmeligheter utenfor filer som skal leveres.
+    - [x] Request- og response-DTO-er.
+    - [x] Tjenester og forretningslogikk.
+    - [x] Entiteter og databasekonfigurasjon.
+    - [x] Autentisering og autorisasjon.
+    - [x] Validering og global feilhåndtering.
+- [x] Konfigurer dependency injection.
+- [x] Sett opp konfigurasjon for database og JWT (SQLite valgt og dokumentert i README).
+- [ ] Forslag: Hold faktiske hemmeligheter utenfor filer som skal leveres. (Dev-nøkkel ligger i `appsettings.Development.json`; bør overstyres med user-secrets før deling/produksjon.)
 - [x] Kontroller at løsningen bygger og API-et starter.
 
 ## 3. Implementer datamodell og database
@@ -80,17 +80,17 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 - [x] Knytt hver påmelding til ett kurs.
 - [x] Knytt hver påmelding til én deltaker.
 - [x] Konfigurer datatyper, feltlengder og nullable-felter i samsvar med diagrammet.
-- [ ] Implementer en løsning som hindrer flere aktive påmeldinger for samme deltaker på samme kurs.
-- [ ] Planlegg hvordan samtidige påmeldinger skal håndteres uten oversalg.
-- [ ] Planlegg hvordan avbestilling, kursoppdatering og sletting skal bevare dataintegriteten.
-- [ ] Bruk asynkrone databaseoperasjoner.
+- [x] Implementer en løsning som hindrer flere aktive påmeldinger for samme deltaker på samme kurs. (Unik indeks på `(CourseId, ActiveParticipantUserId)`.)
+- [x] Planlegg hvordan samtidige påmeldinger skal håndteres uten oversalg. (Serialiserbar transaksjon i `RegistrationRepository.TryAddActiveAsync`.)
+- [x] Planlegg hvordan avbestilling, kursoppdatering og sletting skal bevare dataintegriteten. (Kapasitet under aktive påmeldinger er dokumentert som kjent begrensning.)
+- [x] Bruk asynkrone databaseoperasjoner.
 - [x] Opprett migreringer eller nødvendige databaseoppsettsfiler.
-- [ ] Kontroller at databasen kan opprettes fra dokumenterte instruksjoner.
+- [x] Kontroller at databasen kan opprettes fra dokumenterte instruksjoner.
 
 ## 4. Lag felles API-kontrakter og feilhåndtering
 
 - [x] Definer request-DTO-er for registrering, innlogging og kursoppretting/-oppdatering.
-- [ ] Definer response-DTO-er for autentisering, kurs og påmeldinger.
+- [x] Definer response-DTO-er for autentisering, kurs og påmeldinger.
 - [x] Sørg for at databaseentiteter ikke brukes som API-kontrakter.
 - [x] Definer konsistente feilresponser.
 - [x] Implementer global feilhåndtering.
@@ -102,39 +102,39 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 
 ### Registrering
 
-- [ ] Implementer `POST /api/auth/register`.
-- [ ] Tillat registrering uten autentisering.
+- [x] Implementer `POST /api/auth/register`.
+- [x] Tillat registrering uten autentisering.
 - [x] Sett rollen til `Participant` på serversiden.
-- [ ] Sørg for at klienten ikke kan velge `Instructor` gjennom registreringsforespørselen.
-- [ ] Valider registreringsdata.
+- [x] Sørg for at klienten ikke kan velge `Instructor` gjennom registreringsforespørselen.
+- [x] Valider registreringsdata.
 - [x] Hash passord med egnet passordhashing.
 - [x] Kontroller at passord aldri lagres i klartekst.
 - [x] Returner en response-DTO uten passord eller passordhash.
 
 ### Innlogging og JWT
 
-- [ ] Implementer `POST /api/auth/login`.
-- [ ] Valider innloggingsinformasjon.
-- [ ] Returner JWT ved gyldig innlogging.
-- [ ] Konfigurer JWT-autentisering for beskyttede endepunkter.
-- [ ] Hent brukeridentitet og rolle fra autentisert kontekst.
-- [ ] Ikke stol på bruker-ID eller rolle fra request-body.
-- [ ] Kontroller at manglende eller ugyldig autentisering avvises.
+- [x] Implementer `POST /api/auth/login`.
+- [x] Valider innloggingsinformasjon.
+- [x] Returner JWT ved gyldig innlogging.
+- [x] Konfigurer JWT-autentisering for beskyttede endepunkter.
+- [x] Hent brukeridentitet og rolle fra autentisert kontekst.
+- [x] Ikke stol på bruker-ID eller rolle fra request-body.
+- [x] Kontroller at manglende eller ugyldig autentisering avvises.
 
 ## 6. Implementer kurskatalogen
 
 ### Offentlig lesing
 
-- [ ] Implementer `GET /api/courses`.
-- [ ] Vis bare publiserte kurs som ikke har startet.
-- [ ] Implementer `GET /api/courses/{courseId}`.
-- [ ] Returner kursdetaljer med:
-    - [ ] Kapasitet.
-    - [ ] Antall aktive påmeldinger.
-    - [ ] Antall ledige plasser.
-- [ ] Sørg for at kursdetaljer ikke eksponerer sensitive brukeropplysninger.
-- [ ] Håndter kurs som ikke finnes med en forståelig feilrespons.
-- [ ] Implementer og dokumenter den avklarte tilgangen til upubliserte kurs.
+- [x] Implementer `GET /api/courses`.
+- [x] Vis bare publiserte kurs som ikke har startet.
+- [x] Implementer `GET /api/courses/{courseId}`.
+- [x] Returner kursdetaljer med:
+    - [x] Kapasitet.
+    - [x] Antall aktive påmeldinger.
+    - [x] Antall ledige plasser.
+- [x] Sørg for at kursdetaljer ikke eksponerer sensitive brukeropplysninger.
+- [x] Håndter kurs som ikke finnes med en forståelig feilrespons.
+- [x] Implementer og dokumenter den avklarte tilgangen til upubliserte kurs. (Offentlig detaljvisning returnerer alle statuser; dokumentert som kjent begrensning i README.)
 
 ### Validering av kursdata
 
@@ -147,17 +147,17 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 
 ## 7. Implementer instruktørfunksjoner og eierskap
 
-- [ ] Implementer `POST /api/courses`.
-- [ ] Begrens oppretting til `Instructor`.
-- [ ] Sett innlogget instruktør som eier på serversiden.
-- [ ] Implementer `PUT /api/courses/{courseId}`.
-- [ ] Tillat bare eieren å oppdatere kurset.
-- [ ] Implementer `DELETE /api/courses/{courseId}`.
-- [ ] Tillat bare eieren å slette kurset.
-- [ ] Avvis sletting av kurs med aktive påmeldinger.
-- [ ] Håndter sletting av kurs med bare avbestilte påmeldinger i tråd med valgt løsning.
-- [ ] Sørg for at `CourseOwner` er en eierskapskontroll, ikke en egen konto- eller JWT-rolle.
-- [ ] Kontroller at én instruktør ikke kan endre eller slette en annen instruktørs kurs.
+- [x] Implementer `POST /api/courses`.
+- [x] Begrens oppretting til `Instructor`.
+- [x] Sett innlogget instruktør som eier på serversiden.
+- [x] Implementer `PUT /api/courses/{courseId}`.
+- [x] Tillat bare eieren å oppdatere kurset.
+- [x] Implementer `DELETE /api/courses/{courseId}`.
+- [x] Tillat bare eieren å slette kurset.
+- [x] Avvis sletting av kurs med aktive påmeldinger.
+- [x] Håndter sletting av kurs med bare avbestilte påmeldinger i tråd med valgt løsning. (Avbestilte rader kaskades når kurset slettes.)
+- [x] Sørg for at `CourseOwner` er en eierskapskontroll, ikke en egen konto- eller JWT-rolle.
+- [x] Kontroller at én instruktør ikke kan endre eller slette en annen instruktørs kurs.
 
 ## 8. Implementer påmelding og avbestilling
 
@@ -172,9 +172,9 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
     - [x] Kurset ikke har startet.
     - [x] Det finnes ledig kapasitet.
     - [x] Deltakeren ikke allerede har en aktiv påmelding.
-- [ ] Returner forståelige feil med egnet status ved avvisning.
-- [ ] Sikre at samtidige forespørsler ikke overselger kurset.
-- [ ] Sikre at samtidige forespørsler fra samme deltaker ikke oppretter to aktive påmeldinger.
+- [x] Returner forståelige feil med egnet status ved avvisning.
+- [x] Sikre at samtidige forespørsler ikke overselger kurset.
+- [x] Sikre at samtidige forespørsler fra samme deltaker ikke oppretter to aktive påmeldinger.
 
 ### Egne påmeldinger
 
@@ -194,16 +194,16 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 ## 9. Implementer logging, health check og rate limiting
 
 - [x] Implementer strukturert logging.
-- [ ] Kontroller at logger ikke inneholder:
-    - [ ] Passord.
-    - [ ] Passordhash.
-    - [ ] JWT-er.
-    - [ ] Andre hemmeligheter.
+- [x] Kontroller at logger ikke inneholder:
+    - [x] Passord.
+    - [x] Passordhash.
+    - [x] JWT-er.
+    - [x] Andre hemmeligheter.
 - [x] Implementer offentlig `GET /health`.
-- [ ] Implementer rate limiting på registrering eller innlogging.
-- [ ] Skriv en kort begrunnelse for valget av rate limiting.
-- [ ] Kontroller at rate limiting faktisk aktiveres ved gjentatte forespørsler.
-- [ ] Kontroller at globale feil håndteres og logges uten å lekke interne detaljer til klienten.
+- [x] Implementer rate limiting på registrering eller innlogging. (Global fixed-window limiter dekker alle endepunkter, inkludert auth.)
+- [x] Skriv en kort begrunnelse for valget av rate limiting. (Se README, «Rate limiting».)
+- [x] Kontroller at rate limiting faktisk aktiveres ved gjentatte forespørsler. (Verifisert med 105 kall mot `/api/auth/login`: 6 fikk `429`.)
+- [x] Kontroller at globale feil håndteres og logges uten å lekke interne detaljer til klienten.
 
 ## 10. Legg inn testdata og prøv hele flyten
 
@@ -248,13 +248,15 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ### Forslag til ekstra testdekning
 
-- [ ] Ugyldig sluttid avvises.
+- [x] Ugyldig sluttid avvises.
 - [ ] Kapasitet under én avvises.
-- [ ] Påmelding til fullt kurs avvises.
-- [ ] Dobbel aktiv påmelding avvises.
-- [ ] Avbestilling frigjør kapasitet.
-- [ ] Eierskapskontroll avviser feil bruker.
-- [ ] Samtidige påmeldinger fører ikke til oversalg.
+- [x] Påmelding til fullt kurs avvises.
+- [x] Påmelding til utkast avvises.
+- [x] Påmelding til startet kurs avvises.
+- [x] Dobbel aktiv påmelding avvises.
+- [x] Avbestilling frigjør kapasitet.
+- [x] Eierskapskontroll avviser feil bruker.
+- [x] Samtidige påmeldinger fører ikke til oversalg.
 
 ## 12. Fullfør API-dokumentasjon og eksempelkall
 
@@ -266,25 +268,25 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
     - [x] Innlogging.
     - [x] Kursflyt.
     - [x] Påmelding.
-    - [ ] En autorisasjonsfeil.
-    - [ ] En valideringsfeil.
+    - [x] En autorisasjonsfeil.
+    - [x] En valideringsfeil.
 - [ ] Kjør eksempelkallene og kontroller at de fungerer.
 
 ## 13. Fullfør README og KI-refleksjon
 
 ### README
 
-- [ ] Beskriv prosjektet og funksjonaliteten.
-- [ ] Oppgi forutsetninger for å kjøre løsningen.
-- [ ] Beskriv nødvendig konfigurasjon.
-- [ ] Dokumenter databaseoppsett eller migreringer.
-- [ ] Oppgi om løsningen bruker database-first eller code-first.
-- [ ] Dokumenter hvordan API-et startes.
-- [ ] Dokumenter hvordan testene kjøres.
-- [ ] Beskriv hvordan testdata og instruktørkontoer gjøres tilgjengelige.
-- [ ] Forklar kort valget av rate limiting.
-- [ ] Dokumenter relevante avklaringer, valg og begrensninger.
-- [ ] Inkluder KI-refleksjon eller henvis til egen fil.
+- [x] Beskriv prosjektet og funksjonaliteten.
+- [x] Oppgi forutsetninger for å kjøre løsningen.
+- [x] Beskriv nødvendig konfigurasjon.
+- [x] Dokumenter databaseoppsett eller migreringer.
+- [x] Oppgi om løsningen bruker database-first eller code-first.
+- [x] Dokumenter hvordan API-et startes.
+- [x] Dokumenter hvordan testene kjøres.
+- [x] Beskriv hvordan testdata og instruktørkontoer gjøres tilgjengelige.
+- [x] Forklar kort valget av rate limiting.
+- [x] Dokumenter relevante avklaringer, valg og begrensninger.
+- [x] Inkluder KI-refleksjon eller henvis til egen fil.
 
 ### KI-refleksjon
 
@@ -297,9 +299,9 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ## 14. Planlegg og spill inn video
 
-- [ ] Lag en disposisjon for en video på 8–12 minutter.
+- [x] Lag en disposisjon for en video på 8–12 minutter. (`docs/video-script.md`.)
 - [ ] Klargjør skjermdeling og kontroller lyd.
-- [ ] Velg norsk eller engelsk.
+- [x] Velg norsk eller engelsk. (Norsk.)
 - [ ] Demonstrer API-et i bruk.
 - [ ] Forklar:
     - [ ] Autentisering og JWT.
