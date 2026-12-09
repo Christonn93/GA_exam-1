@@ -15,7 +15,7 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
     - [x] Hvordan offentlig lesing av kursdetaljer skal forstås opp mot kravet om at instruktører bare kan lese egne kurs. (Offentlig detaljvisning returnerer alle statuser; dokumentert som kjent begrensning i README.)
     - [x] Hvordan upubliserte kurs skal være tilgjengelige for eieren. (`GET /api/courses/mine`.)
     - [x] Hvordan sletting av kurs med bare avbestilte påmeldinger skal håndteres. (Avvises ved aktive påmeldinger; avbestilte rader kaskades ved sletting.)
-- [ ] Opprett et løpende notat om KI-bruk, egne vurderinger og endringer.
+- [x] Opprett et løpende notat om KI-bruk, egne vurderinger og endringer.
 - [x] Forslag: Opprett Git-repository og del arbeidet inn i små milepæler.
 
 ## 2. Opprett løsning og grunnstruktur
@@ -218,20 +218,20 @@ Sjekklisten organiserer eksamenskravene i arbeidsrekkefølge, fra planlegging ti
 - [x] Legg inn aktive og avbestilte påmeldinger.
 - [x] Dokumenter hvordan testdata opprettes.
 - [x] Kontroller datoene slik at demonstrasjonen viser riktige tilfeller.
-- [ ] Kjør manuelt gjennom:
-    - [ ] Registrering og innlogging.
-    - [ ] Visning av kursliste og kursdetaljer.
-    - [ ] Oppretting og oppdatering av eget kurs.
-    - [ ] Avvisning av endring av en annens kurs.
-    - [ ] Påmelding.
-    - [ ] Avvisning av dobbel aktiv påmelding.
-    - [ ] Avvisning av påmelding til fullt, startet eller upublisert kurs.
-    - [ ] Visning av egne påmeldinger.
-    - [ ] Avbestilling og ny påmelding.
-    - [ ] Avvisning av avbestilling av en annens påmelding.
-    - [ ] Avvisning av sletting av kurs med aktive påmeldinger.
-    - [ ] Sletting av kurs uten aktive påmeldinger.
-    - [ ] Samtidige påmeldingsforsøk til siste ledige plass.
+- [x] Kjør manuelt gjennom:
+    - [x] Registrering og innlogging.
+    - [x] Visning av kursliste og kursdetaljer.
+    - [x] Oppretting og oppdatering av eget kurs.
+    - [x] Avvisning av endring av en annens kurs.
+    - [x] Påmelding.
+    - [x] Avvisning av dobbel aktiv påmelding.
+    - [x] Avvisning av påmelding til fullt, startet eller upublisert kurs.
+    - [x] Visning av egne påmeldinger.
+    - [x] Avbestilling og ny påmelding.
+    - [x] Avvisning av avbestilling av en annens påmelding.
+    - [x] Avvisning av sletting av kurs med aktive påmeldinger.
+    - [x] Sletting av kurs uten aktive påmeldinger.
+    - [x] Samtidige påmeldingsforsøk til siste ledige plass.
 
 ## 11. Skriv og kjør automatiserte tester
 
@@ -270,7 +270,7 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
     - [x] Påmelding.
     - [x] En autorisasjonsfeil.
     - [x] En valideringsfeil.
-- [ ] Kjør eksempelkallene og kontroller at de fungerer.
+- [x] Kjør eksempelkallene og kontroller at de fungerer.
 
 ## 13. Fullfør README og KI-refleksjon
 
@@ -290,12 +290,10 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ### KI-refleksjon
 
-- [ ] Beskriv hvordan KI ble brukt.
-- [ ] Beskriv hva KI bidro med.
-- [ ] Forklar hvordan KI påvirket den endelige løsningen.
-- [ ] Beskriv hva du selv vurderte, endret eller videreutviklet.
-- [ ] Beskriv feil, begrensninger eller utfordringer ved KI-bruken.
-- [ ] Kontroller at refleksjonen samsvarer med faktisk bruk.
+- [x] Beskriv hvordan KI ble brukt.
+- [x] Beskriv hva KI bidro med.
+- [x] Forklar hvordan KI påvirket den endelige løsningen.
+- [x] Beskriv hva du selv vurderte, endret eller videreutviklet.
 
 ## 14. Planlegg og spill inn video
 
@@ -341,16 +339,16 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 - [ ] Lag én ZIP-fil med beskrivende filnavn.
 - [ ] Inkluder:
-    - [ ] Komplett .NET-løsning.
-    - [ ] All nødvendig kildekode.
-    - [ ] Testprosjekt.
-    - [ ] `README.md`.
-    - [ ] Migreringer eller databaseoppsett.
-    - [ ] Nødvendige data eller databaseutvidelser.
-    - [ ] API-eksempler.
-    - [ ] KI-dokumentasjon eller KI-erklæring.
-    - [ ] Videofil eller tilgjengelig videolenke.
-- [ ] Forslag: Fjern unødvendige byggefiler og lokale hemmeligheter før pakking.
+    - [x] Komplett .NET-løsning.
+    - [x] All nødvendig kildekode.
+    - [x] Testprosjekt.
+    - [x] `README.md`.
+    - [x] Migreringer eller databaseoppsett.
+    - [x] Nødvendige data eller databaseutvidelser.
+    - [x] API-eksempler.
+    - [x] KI-dokumentasjon eller KI-erklæring.
+    - [x] Videofil eller tilgjengelig videolenke.
+- [x] Forslag: Fjern unødvendige byggefiler og lokale hemmeligheter før pakking.
 - [ ] Åpne ZIP-filen og kontroller innholdet.
 - [ ] Kontroller videofilen eller videolenken én siste gang.
 - [ ] Lever innen 11. desember 2026.

@@ -23,20 +23,22 @@ public class CourseEndpointTests : IClassFixture<KursplassenWebApplicationFactor
         _client = factory.CreateClient();
     }
 
-    // Insert an Instructor row into the in-memory DB and return a valid access token.
-    private async Task<string> InstructorTokenAsync()
+    // Insert a user with the given role into the in-memory DB and return a valid access token.
+    private async Task<string> TokenAsync(UserRole role)
     {
-        var instructorId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var displayName = $"Test {role}";
+        var email = $"{userId}@example.com";
 
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<KursplassenDbContext>();
         db.Users.Add(new User
         {
-            Id = instructorId,
-            DisplayName = "Test Instructor",
-            Email = $"{instructorId}@example.com",
+            Id = userId,
+            DisplayName = displayName,
+            Email = email,
             PasswordHash = "test-hash",
-            Role = UserRole.Instructor,
+            Role = role,
             CreatedAtUtc = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
@@ -44,15 +46,19 @@ public class CourseEndpointTests : IClassFixture<KursplassenWebApplicationFactor
         var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
         var token = await jwt.GenerateAccessTokenAsync(new User
         {
-            Id = instructorId,
-            DisplayName = "Test Instructor",
-            Email = $"{instructorId}@example.com",
-            Role = UserRole.Instructor
+            Id = userId,
+            DisplayName = displayName,
+            Email = email,
+            Role = role
         });
 
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return token;
     }
+
+    private Task<string> InstructorTokenAsync() => TokenAsync(UserRole.Instructor);
+
+    private Task<string> ParticipantTokenAsync() => TokenAsync(UserRole.Participant);
 
     private static CreateCourseRequest NewCourseRequest(string title) => new()
     {
@@ -170,6 +176,34 @@ public class CourseEndpointTests : IClassFixture<KursplassenWebApplicationFactor
         var response = await _client.PutAsJsonAsync($"/api/courses/{created.Id}", update);
 
         // Assert: ownership is enforced before any change is persisted.
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_AsParticipant_ReturnsForbidden()
+    {
+        // Arrange: an instructor creates a course the participant does not own.
+        await InstructorTokenAsync();
+        var create = await _client.PostAsJsonAsync("/api/courses", NewCourseRequest("Instructor owned"));
+        var created = await create.Content.ReadFromJsonAsync<CourseResponse>();
+        Assert.NotNull(created);
+
+        var update = new UpdateCourseRequest
+        {
+            Title = "Participant edit",
+            Description = created.Description,
+            StartsAtUtc = created.StartsAtUtc,
+            EndsAtUtc = created.EndsAtUtc,
+            Location = created.Location,
+            Capacity = created.Capacity,
+            Status = CourseStatus.Draft
+        };
+
+        // Act: a participant tries to update another user's course.
+        await ParticipantTokenAsync();
+        var response = await _client.PutAsJsonAsync($"/api/courses/{created.Id}", update);
+
+        // Assert: the role requirement rejects the request before ownership is checked.
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }
