@@ -20,7 +20,9 @@ public static class AuthEndpoints
             var user = await authService.RegisterAsync(
                 request.Email, request.DisplayName, request.Password);
 
-            return Results.Created($"/api/auth/register/{user.Id}", new { user.Id, user.DisplayName, user.Role });
+            return Results.Created(
+                $"/api/auth/register/{user.Id}",
+                new { user.Id, user.DisplayName, Role = user.Role.ToString() });
         });
 
         // POST /api/auth/login - validates credentials and returns a JWT

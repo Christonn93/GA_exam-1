@@ -11,18 +11,19 @@ REST API for course publishing and participant registration, with authentication
 - [Architecture](#architecture)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [1. Restore tools and dependencies](#1-restore-tools-and-dependencies)
-  - [2. Database file](#2-database-file)
-  - [3. Check database configuration](#3-check-database-configuration)
-  - [4. Configure the JWT signing key](#4-configure-the-jwt-signing-key)
-  - [5. Apply database migrations](#5-apply-database-migrations)
-  - [6. Run the API](#6-run-the-api)
+    - [Prerequisites](#prerequisites)
+    - [1. Restore tools and dependencies](#1-restore-tools-and-dependencies)
+    - [2. Database file](#2-database-file)
+    - [3. Check database configuration](#3-check-database-configuration)
+    - [4. Configure the JWT signing key](#4-configure-the-jwt-signing-key)
+    - [5. Apply database migrations](#5-apply-database-migrations)
+    - [6. Run the API](#6-run-the-api)
 - [Testing](#testing)
 - [Demo data](#demo-data)
 - [Database](#database)
 - [Design decisions](#design-decisions)
 - [Known limitations and possible improvements](#known-limitations-and-possible-improvements)
+- [Reflection on the exam assignment](#reflection-on-the-exam-assignment)
 - [Supporting files](#supporting-files)
 - [AI usage](#ai-usage)
 
@@ -270,6 +271,30 @@ Verified manually: 105 requests to `/api/auth/login` from the same client produc
 - `GET /api/courses/{courseId}` returns any course by id, including drafts and cancelled courses. A stricter policy would return `404` unless the course is published or the caller owns it.
 - Course capacity can be updated below the number of active registrations. Available spots are clamped to zero, but the course remains over capacity until registrations are cancelled.
 - Rate limiting is global rather than a dedicated auth-only policy. A stricter limiter for `/api/auth/login` and `/api/auth/register` is a natural next step.
+
+## Reflection on the exam assignment
+
+This section contains a short reflection on the exam assignment as a whole: the work process, my own choices, 
+and experiences along the way. It also covers any reuse of code from earlier coursework, as requested in the exam instructions.
+
+### **Work process and choices.** 
+I chose a layered structure with separate `Api`, `Core` and `Infrastructure` projects to keep the domain logic independent of framework and database code. 
+This made the business rules easier to test and would make a later switch from SQLite to MySQL less invasive. The biggest technical challenge was concurrent registrations; 
+I solved it with a unique index plus a serializable transaction in `RegistrationRepository.TryAddActiveAsync`, and verified it with integration tests that race for the last seat.
+
+---
+
+### **Experiences along the way.** 
+Working with the assignment gave me hands-on experience with Minimal API, JWT bearer authentication, EF Core migrations and isolated integration testing with `WebApplicationFactory`. 
+I also learned to be deliberate about where cross-cutting concerns belong (middleware and filters rather than scattered in endpoints) and to keep secrets out of the repository.
+
+---
+
+### **Reuse of code from earlier coursework.**
+I did not directly reuse code from earlier, but i followed the same way of setting up SQLite as I did in the last assignment. 
+I reused the AI response I got as a reference to AI help since I did get this help from AI in a previouse assignment.
+
+---
 
 ## Supporting files
 

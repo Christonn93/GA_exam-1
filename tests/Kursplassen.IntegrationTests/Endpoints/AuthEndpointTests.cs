@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Kursplassen.Core.DTOs.Auth;
 using Xunit;
 using Kursplassen.IntegrationTests.Fixtures;
@@ -33,6 +34,9 @@ public class AuthEndpointTests : IClassFixture<KursplassenWebApplicationFactory>
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Participant", body.GetProperty("role").GetString());
     }
 
     [Fact]
