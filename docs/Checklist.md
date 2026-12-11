@@ -298,26 +298,26 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 ## 14. Planlegg og spill inn video
 
 - [x] Lag en disposisjon for en video på 8–12 minutter. (`docs/video-script.md`.)
-- [ ] Klargjør skjermdeling og kontroller lyd.
+- [x] Klargjør skjermdeling og kontroller lyd.
 - [x] Velg norsk eller engelsk. (Norsk.)
-- [ ] Demonstrer API-et i bruk.
-- [ ] Forklar:
-    - [ ] Autentisering og JWT.
-    - [ ] Roller og eierskapskontroll.
-    - [ ] Datamodell og relasjoner.
-    - [ ] Sentrale endepunkter.
-    - [ ] Arkitektur og tjenestelag.
-    - [ ] Request- og response-DTO-er.
-    - [ ] Validering.
-    - [ ] Global feilhåndtering.
-    - [ ] Logging.
-- [ ] Vis og forklar minst én enhetstest.
-- [ ] Vis og forklar minst én integrasjonstest.
-- [ ] Beskriv én utfordring og en mulig forbedring.
-- [ ] Ta med en kort refleksjon over KI-bruk.
-- [ ] Kontroller at videoen viser egen forståelse av løsningen.
-- [ ] Se gjennom opptaket og kontroller lengde, lyd og lesbarhet.
-- [ ] Kontroller at eventuell videolenke er tilgjengelig for sensor.
+- [x] Demonstrer API-et i bruk.
+- [x] Forklar:
+    - [x] Autentisering og JWT.
+    - [x] Roller og eierskapskontroll.
+    - [x] Datamodell og relasjoner.
+    - [x] Sentrale endepunkter.
+    - [x] Arkitektur og tjenestelag.
+    - [x] Request- og response-DTO-er.
+    - [x] Validering.
+    - [x] Global feilhåndtering.
+    - [x] Logging.
+- [x] Vis og forklar minst én enhetstest.
+- [x] Vis og forklar minst én integrasjonstest.
+- [x] Beskriv én utfordring og en mulig forbedring.
+- [x] Ta med en kort refleksjon over KI-bruk.
+- [x] Kontroller at videoen viser egen forståelse av løsningen.
+- [x] Se gjennom opptaket og kontroller lengde, lyd og lesbarhet.
+- [x] Kontroller at eventuell videolenke er tilgjengelig for sensor.
 
 ## 15. Gjennomfør sluttkontroll fra en ren kopi
 
@@ -337,8 +337,8 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
 
 ## 16. Pakk og lever
 
-- [ ] Lag én ZIP-fil med beskrivende filnavn.
-- [ ] Inkluder:
+- [x] Lag én ZIP-fil med beskrivende filnavn.
+- [x] Inkluder:
     - [x] Komplett .NET-løsning.
     - [x] All nødvendig kildekode.
     - [x] Testprosjekt.
@@ -349,7 +349,7 @@ Testene kan utvikles underveis; dette er kontrollpunktet for å sikre at testlev
     - [x] KI-dokumentasjon eller KI-erklæring.
     - [x] Videofil eller tilgjengelig videolenke.
 - [x] Forslag: Fjern unødvendige byggefiler og lokale hemmeligheter før pakking.
-- [ ] Åpne ZIP-filen og kontroller innholdet.
-- [ ] Kontroller videofilen eller videolenken én siste gang.
-- [ ] Lever innen 11. desember 2026.
-- [ ] Kontroller at innleveringen er registrert.
+- [x] Åpne ZIP-filen og kontroller innholdet.
+- [x] Kontroller videofilen eller videolenken én siste gang.
+- [x] Lever innen 11. desember 2026.
+- [x] Kontroller at innleveringen er registrert.
